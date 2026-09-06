@@ -6,6 +6,7 @@ const morgan = require("morgan");
 const { ERROR } = require("./utils/http.status");
 const userRouter = require("./routes/user.routes");
 const authRoutes = require("./routes/auth.route");
+const doctorRouter = require("./routes/doctor.routes");
 
 const app = express();
 
@@ -20,6 +21,7 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 //=============== ALL ROUTES
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRoutes);
+app.use("/api/doctors", doctorRouter);
 
 //=============== UN FOUNDED ROUTES
 app.use((req, res) => {

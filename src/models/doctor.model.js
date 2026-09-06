@@ -2,9 +2,7 @@ const { Schema, model } = require("mongoose");
 
 const doctorSchema = new Schema(
   {
-    // مرتبط بحساب User لتسجيل الدخول، لكنه اختياري (زي ما ظاهر في فورم
-    // "إنشاء طبيب جديد": فيه checkbox "إنشاء حساب دخول للطبيب (اختياري)").
-    // مش كل طبيب لازم يكون ليه حساب دخول في النظام.
+
     user: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -34,7 +32,6 @@ const doctorSchema = new Schema(
       trim: true,
       default: "",
     },
-    // نص حر بدل enum مقفول عشان الفورم بيسمح "اختر تخصصًا أو اكتب واحدًا جديدًا"
     specialty: {
       type: String,
       required: [true, "Specialty Is Required"],
@@ -45,8 +42,6 @@ const doctorSchema = new Schema(
       trim: true,
       default: "",
     },
-    // اختياري (مش كل الأطباء عندهم رقم ترخيص مسجل وقت الإدخال)، لكن لو
-    // اتسجل لازم يكون فريد. sparse عشان نسمح بأكتر من طبيب بدون رقم ترخيص.
     licenseNumber: {
       type: String,
       trim: true,
@@ -84,8 +79,6 @@ const doctorSchema = new Schema(
       min: [0, "Follow Up Fee Can Not Be Negative"],
       default: 0,
     },
-    // بدل ما كل يوم يكون له وقت مختلف، الفورم بيستخدم شيفت واحد موحّد
-    // (بداية/نهاية العمل) + اختيار أيام العمل اللي الشيفت ده شغال فيها.
     workStartTime: {
       type: String, // "09:00"
       match: [/^([01]\d|2[0-3]):([0-5]\d)$/, "workStartTime Must Be In HH:mm Format"],
@@ -120,7 +113,6 @@ const doctorSchema = new Schema(
   { timestamps: true },
 );
 
-// licenseNumber و user عندهم index بالفعل من تعريف الحقل
 doctorSchema.index({ branch: 1 });
 doctorSchema.index({ specialty: 1 });
 
