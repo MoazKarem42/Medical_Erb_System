@@ -7,6 +7,7 @@ const { ERROR } = require("./utils/http.status");
 const userRouter = require("./routes/user.routes");
 const authRoutes = require("./routes/auth.route");
 const doctorRouter = require("./routes/doctor.routes");
+const clinicRouter = require("./routes/clinic.routes");
 
 const app = express();
 
@@ -22,6 +23,7 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRouter);
+app.use("/api/clinics", clinicRouter);
 
 //=============== UN FOUNDED ROUTES
 app.use((req, res) => {
@@ -49,6 +51,18 @@ app.use((error, req, res, next) => {
     return res.status(409).json({
       status: 409,
       message: `${field} already exists`,
+      statusText: ERROR,
+      data: null,
+    });
+  }
+
+  if (error.name === "MulterError") {
+    return res.status(400).json({
+      status: 400,
+      message:
+        error.code === "LIMIT_UNEXPECTED_FILE"
+          ? `Unexpected field '${error.field}'. Make sure the form-data field name has no extra spaces and matches the expected field name.`
+          : error.message,
       statusText: ERROR,
       data: null,
     });

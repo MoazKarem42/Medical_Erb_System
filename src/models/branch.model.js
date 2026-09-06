@@ -1,42 +1,7 @@
 const { Schema, model } = require("mongoose");
 
-const workingHourSchema = new Schema(
-  {
-    day: {
-      type: String,
-      enum: {
-        values: [
-          "saturday",
-          "sunday",
-          "monday",
-          "tuesday",
-          "wednesday",
-          "thursday",
-          "friday",
-        ],
-        message: "{VALUE} Is Not A Valid Day",
-      },
-      required: [true, "Day Is Required"],
-    },
-    isOpen: {
-      type: Boolean,
-      default: true,
-    },
-    startTime: {
-      type: String, // "09:00"
-      match: [/^([01]\d|2[0-3]):([0-5]\d)$/, "startTime Must Be In HH:mm Format"],
-    },
-    endTime: {
-      type: String, // "17:00"
-      match: [/^([01]\d|2[0-3]):([0-5]\d)$/, "endTime Must Be In HH:mm Format"],
-    },
-  },
-  { _id: false },
-);
-
 const branchSchema = new Schema(
   {
-    // كل فرع لازم يكون تابع لعيادة (Clinic) واحدة
     clinic: {
       type: Schema.Types.ObjectId,
       ref: "Clinic",
@@ -62,16 +27,35 @@ const branchSchema = new Schema(
       default: "",
     },
     address: {
-      country: { type: String, trim: true, default: "" },
-      city: { type: String, trim: true, default: "" },
-      street: { type: String, trim: true, default: "" },
-      building: { type: String, trim: true, default: "" },
-      postalCode: { type: String, trim: true, default: "" },
+      type: String,
+      trim: true,
+      default: "",
     },
-    // بيسمح لكل فرع يحدد ساعات عمل مختلفة لكل يوم في الأسبوع
-    workingHours: {
-      type: [workingHourSchema],
+    workingDays: {
+      type: [String],
+      enum: {
+        values: [
+          "saturday",
+          "sunday",
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday",
+        ],
+        message: "{VALUE} Is Not A Valid Day",
+      },
       default: [],
+    },
+    workStartTime: {
+      type: String, // "10:00"
+      match: [/^([01]\d|2[0-3]):([0-5]\d)$/, "workStartTime Must Be In HH:mm Format"],
+      default: "",
+    },
+    workEndTime: {
+      type: String, // "20:00"
+      match: [/^([01]\d|2[0-3]):([0-5]\d)$/, "workEndTime Must Be In HH:mm Format"],
+      default: "",
     },
     isActive: {
       type: Boolean,
