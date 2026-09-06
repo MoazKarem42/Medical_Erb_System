@@ -1,0 +1,53 @@
+const express = require("express");
+
+const {
+  createUserValidator,
+  updateUserValidator,
+  userIdValidator,
+} = require("../validators/user.validator");
+
+const {
+  createUserController,
+  getAllUsersController,
+  getUserByIdController,
+  updateUserController,
+  deleteUserController,
+  deactivateUserController,
+  reactivateUserController,
+} = require("../controller/user.controller");
+
+const validateMiddleware = require("../middlewares/validator");
+const authenticate = require("../middlewares/authenticate");
+const allowedTo = require("../middlewares/allowed.middleare");
+const { ADMIN } = require("../utils/roles");
+
+const router = express.Router();
+
+router.use(authenticate);
+router.use(allowedTo(ADMIN));
+
+router
+  .route("/")
+  .post(createUserValidator, validateMiddleware, createUserController)
+  .get(getAllUsersController);
+
+router
+  .route("/:id")
+  .get(userIdValidator, validateMiddleware, getUserByIdController)
+  .patch(updateUserValidator, validateMiddleware, updateUserController)
+  .delete(userIdValidator, validateMiddleware, deleteUserController);
+
+router.patch(
+  "/:id/deactivate",
+  userIdValidator,
+  validateMiddleware,
+  deactivateUserController,
+);
+router.patch(
+  "/:id/reactivate",
+  userIdValidator,
+  validateMiddleware,
+  reactivateUserController,
+);
+
+module.exports = router;

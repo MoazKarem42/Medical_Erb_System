@@ -1,0 +1,155 @@
+const bcrypt = require("bcryptjs");
+
+const User = require("../models/user.model");
+const appError = require("../utils/app.error");
+const { FAIL } = require("../utils/http.status");
+const { SALT_ROUNDS } = require("../utils/constants");
+const sensitiveFields = require("../utils/sensitive.fields");
+const { getPagination, buildMeta } = require("../helpers/pagination");
+
+//================== CREATE USER SERVICE
+
+const createUserService = async ({
+  name,
+  email,
+  phone,
+  password,
+  role,
+  branch,
+}) => {
+  const isOldUser = await User.findOne({ email: email.toLowerCase() });
+
+  if (isOldUser) {
+    throw appError.createError(FAIL, "Email already exists", 409);
+  }
+
+  const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+
+  const newUser = new User({
+    name,
+    email: email.toLowerCase(),
+    phone,
+    password: hashedPassword,
+    role,
+    branch: branch || null,
+  });
+
+  await newUser.save();
+
+  return sensitiveFields(newUser);
+};
+
+//================== GET ALL USERS SERVICE
+
+const getAllUsersService = async (query) => {
+  const { page, limit, skip } = getPagination(query);
+  const filter = {};
+
+  if (query.role) filter.role = query.role;
+  if (query.branch) filter.branch = query.branch;
+  if (typeof query.isActive !== "undefined") {
+    filter.isActive = query.isActive === "true" || query.isActive === true;
+  }
+  if (query.search) {
+    filter.$or = [
+      { name: { $regex: query.search, $options: "i" } },
+      { email: { $regex: query.search, $options: "i" } },
+    ];
+  }
+
+  const [users, total] = await Promise.all([
+    User.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
+    User.countDocuments(filter),
+  ]);
+
+  return { users, meta: buildMeta({ page, limit, total }) };
+};
+
+//================== GET USER BY ID SERVICE
+
+const getUserByIdService = async (id) => {
+  const user = await User.findById(id);
+
+  if (!user) {
+    throw appError.createError(FAIL, "User not found", 404);
+  }
+
+  return user;
+};
+
+//================== UPDATE USER SERVICE
+
+const updateUserService = async (id, data) => {
+  if (data.email) data.email = data.email.toLowerCase();
+
+  delete data.password;
+
+  const updatedUser = await User.findByIdAndUpdate(id, data, {
+    new: true,
+    runValidators: true,
+  });
+
+  if (!updatedUser) {
+    throw appError.createError(FAIL, "User not found", 404);
+  }
+
+  return updatedUser;
+};
+
+//================== DELETE USER SERVICE (Soft Delete)
+
+const deleteUserService = async (id) => {
+  const deletedUser = await User.findByIdAndUpdate(
+    id,
+    { isActive: false },
+    { new: true },
+  );
+
+  if (!deletedUser) {
+    throw appError.createError(FAIL, "User not found", 404);
+  }
+
+  return deletedUser;
+};
+
+//================== DEACTIVATE USER SERVICE
+
+const deactivateUserService = async (id) => {
+  const user = await User.findByIdAndUpdate(
+    id,
+    { isActive: false },
+    { new: true },
+  );
+
+  if (!user) {
+    throw appError.createError(FAIL, "User not found", 404);
+  }
+
+  return user;
+};
+
+//================== REACTIVATE USER SERVICE
+
+const reactivateUserService = async (id) => {
+  const user = await User.findByIdAndUpdate(
+    id,
+    { isActive: true },
+    { new: true },
+  );
+
+  if (!user) {
+    throw appError.createError(FAIL, "User not found", 404);
+  }
+
+  return user;
+};
+
+module.exports = {
+  createUserService,
+  getAllUsersService,
+  getUserByIdService,
+  updateUserService,
+  deleteUserService,
+  deactivateUserService,
+  reactivateUserService,
+};

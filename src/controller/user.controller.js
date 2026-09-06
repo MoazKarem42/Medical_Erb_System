@@ -1,0 +1,101 @@
+const asyncErrorWrapper = require("../middlewares/error.middleware");
+const {
+  createUserService,
+  getAllUsersService,
+  getUserByIdService,
+  updateUserService,
+  deleteUserService,
+  deactivateUserService,
+  reactivateUserService,
+} = require("../services/user.service");
+const { SUCCESS } = require("../utils/http.status");
+
+//================== CREATE USER CONTROLLER
+
+const createUserController = asyncErrorWrapper(async (req, res) => {
+  const user = await createUserService(req.body);
+
+  return res.status(201).json({
+    status: SUCCESS,
+    data: user,
+  });
+});
+
+//================== GET ALL USERS CONTROLLER
+
+const getAllUsersController = asyncErrorWrapper(async (req, res) => {
+  const { users, meta } = await getAllUsersService(req.query);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: users,
+    meta,
+  });
+});
+
+//================== GET USER BY ID CONTROLLER
+
+const getUserByIdController = asyncErrorWrapper(async (req, res) => {
+  const user = await getUserByIdService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: user,
+  });
+});
+
+//================== UPDATE USER CONTROLLER
+
+const updateUserController = asyncErrorWrapper(async (req, res) => {
+  const user = await updateUserService(req.params.id, req.body);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: user,
+  });
+});
+
+//================== DELETE USER CONTROLLER (Soft Delete)
+
+const deleteUserController = asyncErrorWrapper(async (req, res) => {
+  await deleteUserService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    message: "User deactivated successfully",
+  });
+});
+
+//================== DEACTIVATE USER CONTROLLER
+
+const deactivateUserController = asyncErrorWrapper(async (req, res) => {
+  const user = await deactivateUserService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    message: "User deactivated successfully",
+    data: user,
+  });
+});
+
+//================== REACTIVATE USER CONTROLLER
+
+const reactivateUserController = asyncErrorWrapper(async (req, res) => {
+  const user = await reactivateUserService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    message: "User reactivated successfully",
+    data: user,
+  });
+});
+
+module.exports = {
+  createUserController,
+  getAllUsersController,
+  getUserByIdController,
+  updateUserController,
+  deleteUserController,
+  deactivateUserController,
+  reactivateUserController,
+};
