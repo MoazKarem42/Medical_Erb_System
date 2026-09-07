@@ -9,6 +9,7 @@ const authRoutes = require("./routes/auth.route");
 const doctorRouter = require("./routes/doctor.routes");
 const clinicRouter = require("./routes/clinic.routes");
 const branchRouter = require("./routes/branch.routes");
+const patientRouter = require("./routes/patient.routes");
 
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/doctors", doctorRouter);
 app.use("/api/clinics", clinicRouter);
 app.use("/api/branches", branchRouter);
+app.use("/api/patients", patientRouter);
 
 //=============== UN FOUNDED ROUTES
 app.use((req, res) => {
