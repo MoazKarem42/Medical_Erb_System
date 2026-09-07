@@ -153,8 +153,8 @@ const deleteClinicService = async (id) => {
     throw appError.createError(FAIL, "Clinic not found", 404);
   }
 
-  // Soft-deactivate all branches belonging to this clinic
-  await Branch.updateMany({ clinic: id }, { isActive: false });
+  // Delete all branches belonging to this clinic
+  await Branch.deleteMany({ clinic: id });
 
   return deletedClinic;
 };

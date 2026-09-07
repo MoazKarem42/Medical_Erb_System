@@ -57,16 +57,11 @@ const branchSchema = new Schema(
       match: [/^([01]\d|2[0-3]):([0-5]\d)$/, "workEndTime Must Be In HH:mm Format"],
       default: "",
     },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
   },
   { timestamps: true },
 );
 
 branchSchema.index({ clinic: 1 });
-branchSchema.index({ isActive: 1 });
 
 const Branch = model("Branch", branchSchema);
 module.exports = Branch;
