@@ -1,0 +1,52 @@
+const express = require("express");
+
+const {
+  createAppointmentValidator,
+  updateAppointmentValidator,
+  appointmentIdValidator,
+} = require("../validators/appointment.validator");
+
+const {
+  createAppointmentController,
+  getAllAppointmentsController,
+  getAppointmentByIdController,
+  updateAppointmentController,
+  deleteAppointmentController,
+} = require("../controller/appointment.controller");
+
+const validateMiddleware = require("../middlewares/validator");
+const authenticate = require("../middlewares/authenticate");
+const allowedTo = require("../middlewares/allowed.middleare");
+const { ADMIN, RECEPTIONIST, DOCTOR } = require("../utils/roles");
+
+const router = express.Router();
+
+router.use(authenticate);
+
+router
+  .route("/")
+  .post(
+    allowedTo(ADMIN, RECEPTIONIST, DOCTOR),
+    createAppointmentValidator,
+    validateMiddleware,
+    createAppointmentController,
+  )
+  .get(getAllAppointmentsController);
+
+router
+  .route("/:id")
+  .get(appointmentIdValidator, validateMiddleware, getAppointmentByIdController)
+  .patch(
+    allowedTo(ADMIN, RECEPTIONIST, DOCTOR),
+    updateAppointmentValidator,
+    validateMiddleware,
+    updateAppointmentController,
+  )
+  .delete(
+    allowedTo(ADMIN, RECEPTIONIST),
+    appointmentIdValidator,
+    validateMiddleware,
+    deleteAppointmentController,
+  );
+
+module.exports = router;
