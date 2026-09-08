@@ -1,0 +1,73 @@
+const asyncErrorWrapper = require("../middlewares/error.middleware");
+const {
+  createPrescriptionService,
+  getAllPrescriptionsService,
+  getPrescriptionByIdService,
+  updatePrescriptionService,
+  deletePrescriptionService,
+} = require("../services/prescription.service");
+const { SUCCESS } = require("../utils/http.status");
+
+//================== CREATE PRESCRIPTION CONTROLLER
+
+const createPrescriptionController = asyncErrorWrapper(async (req, res) => {
+  const prescription = await createPrescriptionService(req.body);
+
+  return res.status(201).json({
+    status: SUCCESS,
+    data: prescription,
+  });
+});
+
+//================== GET ALL PRESCRIPTIONS CONTROLLER
+
+const getAllPrescriptionsController = asyncErrorWrapper(async (req, res) => {
+  const { prescriptions, meta } = await getAllPrescriptionsService(req.query);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: prescriptions,
+    meta,
+  });
+});
+
+//================== GET PRESCRIPTION BY ID CONTROLLER
+
+const getPrescriptionByIdController = asyncErrorWrapper(async (req, res) => {
+  const prescription = await getPrescriptionByIdService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: prescription,
+  });
+});
+
+//================== UPDATE PRESCRIPTION CONTROLLER
+
+const updatePrescriptionController = asyncErrorWrapper(async (req, res) => {
+  const prescription = await updatePrescriptionService(req.params.id, req.body);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: prescription,
+  });
+});
+
+//================== DELETE PRESCRIPTION CONTROLLER (Hard Delete)
+
+const deletePrescriptionController = asyncErrorWrapper(async (req, res) => {
+  await deletePrescriptionService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    message: "Prescription deleted successfully",
+  });
+});
+
+module.exports = {
+  createPrescriptionController,
+  getAllPrescriptionsController,
+  getPrescriptionByIdController,
+  updatePrescriptionController,
+  deletePrescriptionController,
+};

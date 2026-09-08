@@ -1,0 +1,56 @@
+const express = require("express");
+
+const {
+  createPrescriptionValidator,
+  updatePrescriptionValidator,
+  prescriptionIdValidator,
+} = require("../validators/prescription.validator");
+
+const {
+  createPrescriptionController,
+  getAllPrescriptionsController,
+  getPrescriptionByIdController,
+  updatePrescriptionController,
+  deletePrescriptionController,
+} = require("../controller/prescription.controller");
+
+const validateMiddleware = require("../middlewares/validator");
+const authenticate = require("../middlewares/authenticate");
+const allowedTo = require("../middlewares/allowed.middleare");
+const { ADMIN, DOCTOR } = require("../utils/roles");
+
+const router = express.Router();
+
+router.use(authenticate);
+
+router
+  .route("/")
+  .post(
+    allowedTo(ADMIN, DOCTOR),
+    createPrescriptionValidator,
+    validateMiddleware,
+    createPrescriptionController,
+  )
+  .get(getAllPrescriptionsController);
+
+router
+  .route("/:id")
+  .get(
+    prescriptionIdValidator,
+    validateMiddleware,
+    getPrescriptionByIdController,
+  )
+  .patch(
+    allowedTo(ADMIN, DOCTOR),
+    updatePrescriptionValidator,
+    validateMiddleware,
+    updatePrescriptionController,
+  )
+  .delete(
+    allowedTo(ADMIN, DOCTOR),
+    prescriptionIdValidator,
+    validateMiddleware,
+    deletePrescriptionController,
+  );
+
+module.exports = router;
