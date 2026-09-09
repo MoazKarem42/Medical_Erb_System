@@ -4,6 +4,7 @@ const {
   createUserValidator,
   updateUserValidator,
   userIdValidator,
+  changeUserPasswordValidator,
 } = require("../validators/user.validator");
 
 const {
@@ -14,6 +15,7 @@ const {
   deleteUserController,
   deactivateUserController,
   reactivateUserController,
+  changeUserPasswordController,
 } = require("../controller/user.controller");
 
 const validateMiddleware = require("../middlewares/validator");
@@ -38,6 +40,13 @@ router
   .delete(userIdValidator, validateMiddleware, deleteUserController);
 
 router.patch(
+  "/:id/change-password",
+  changeUserPasswordValidator,
+  validateMiddleware,
+  changeUserPasswordController,
+);
+
+router.patch(
   "/:id/deactivate",
   userIdValidator,
   validateMiddleware,
@@ -51,3 +60,4 @@ router.patch(
 );
 
 module.exports = router;
+

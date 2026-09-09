@@ -7,8 +7,10 @@ const {
   deleteUserService,
   deactivateUserService,
   reactivateUserService,
+  changeUserPasswordService,
 } = require("../services/user.service");
 const { SUCCESS } = require("../utils/http.status");
+
 
 //================== CREATE USER CONTROLLER
 
@@ -55,14 +57,14 @@ const updateUserController = asyncErrorWrapper(async (req, res) => {
   });
 });
 
-//================== DELETE USER CONTROLLER (Soft Delete)
+//================== DELETE USER CONTROLLER (Hard Delete)
 
 const deleteUserController = asyncErrorWrapper(async (req, res) => {
   await deleteUserService(req.params.id);
 
   return res.status(200).json({
     status: SUCCESS,
-    message: "User deactivated successfully",
+    message: "User deleted successfully",
   });
 });
 
@@ -90,6 +92,18 @@ const reactivateUserController = asyncErrorWrapper(async (req, res) => {
   });
 });
 
+//================== CHANGE USER PASSWORD CONTROLLER
+
+const changeUserPasswordController = asyncErrorWrapper(async (req, res) => {
+  const password = req.body.password || req.body.newPassword;
+  await changeUserPasswordService(req.params.id, password);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    message: "Password changed successfully",
+  });
+});
+
 module.exports = {
   createUserController,
   getAllUsersController,
@@ -98,4 +112,6 @@ module.exports = {
   deleteUserController,
   deactivateUserController,
   reactivateUserController,
+  changeUserPasswordController,
 };
+

@@ -96,20 +96,16 @@ const updateUserService = async (id, data) => {
   return updatedUser;
 };
 
-//================== DELETE USER SERVICE (Soft Delete)
+//================== DELETE USER SERVICE (Hard Delete)
 
 const deleteUserService = async (id) => {
-  const deletedUser = await User.findByIdAndUpdate(
-    id,
-    { isActive: false },
-    { new: true },
-  );
+  const deletedUser = await User.findByIdAndDelete(id);
 
   if (!deletedUser) {
     throw appError.createError(FAIL, "User not found", 404);
   }
 
-  return deletedUser;
+  return {message:"User Deleted Successfully"};
 };
 
 //================== DEACTIVATE USER SERVICE
@@ -125,7 +121,7 @@ const deactivateUserService = async (id) => {
     throw appError.createError(FAIL, "User not found", 404);
   }
 
-  return user;
+  return {message:"User Deactivated Successfully"};
 };
 
 //================== REACTIVATE USER SERVICE
@@ -141,7 +137,25 @@ const reactivateUserService = async (id) => {
     throw appError.createError(FAIL, "User not found", 404);
   }
 
-  return user;
+  return {message:"User Reactivated Successfully"};
+};
+
+//================== CHANGE USER PASSWORD SERVICE
+
+const changeUserPasswordService = async (id, password) => {
+  const user = await User.findById(id);
+
+  if (!user) {
+    throw appError.createError(FAIL, "User not found", 404);
+  }
+
+  const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
+  user.password = hashedPassword;
+  user.passwordChangedAt = Date.now();
+
+  await user.save();
+
+  return { message: "Password changed successfully" };
 };
 
 module.exports = {
@@ -152,4 +166,6 @@ module.exports = {
   deleteUserService,
   deactivateUserService,
   reactivateUserService,
+  changeUserPasswordService,
 };
+

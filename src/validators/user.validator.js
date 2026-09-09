@@ -19,8 +19,8 @@ const createUserValidator = [
     .withMessage("Invalid Email"),
   body("phone")
     .optional({ checkFalsy: true })
-    .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
+    .withMessage("Invalid phone number"),
   body("password")
     .notEmpty()
     .withMessage("Password Is Required")
@@ -53,8 +53,8 @@ const updateUserValidator = [
     .withMessage("Invalid Email"),
   body("phone")
     .optional({ checkFalsy: true })
-    .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
+    .withMessage("Invalid phone number"),
   body("role").optional().isIn(ROLES).withMessage("Invalid Role"),
   body("branch")
     .optional({ checkFalsy: true })
@@ -66,10 +66,36 @@ const updateUserValidator = [
     .withMessage("isActive Must Be A Boolean"),
 ];
 
-//================== USER ID VALIDATOR 
+//================== USER ID VALIDATOR
 
 const userIdValidator = [
   param("id").isMongoId().withMessage("Invalid User Id"),
 ];
 
-module.exports = { createUserValidator, updateUserValidator, userIdValidator };
+//================== CHANGE USER PASSWORD VALIDATOR
+
+const changeUserPasswordValidator = [
+  param("id").isMongoId().withMessage("Invalid User Id"),
+  body("password")
+    .optional()
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters"),
+  body("newPassword")
+    .optional()
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters"),
+  body().custom((value, { req }) => {
+    const password = req.body.password || req.body.newPassword;
+    if (!password || (typeof password === "string" && !password.trim())) {
+      throw new Error("Password Is Required");
+    }
+    return true;
+  }),
+];
+
+module.exports = {
+  createUserValidator,
+  updateUserValidator,
+  userIdValidator,
+  changeUserPasswordValidator,
+};
