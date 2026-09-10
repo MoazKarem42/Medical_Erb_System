@@ -101,6 +101,53 @@ const getAllAppointmentsService = async (query) => {
     filter.date = { $gte: startOfDay, $lte: endOfDay };
   }
 
+  // Search specifically by doctor name
+  if (query.doctorName && !query.doctor) {
+    const safeDoctorName = query.doctorName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const matchingDoctors = await Doctor.find({
+      name: { $regex: safeDoctorName, $options: "i" },
+    }).select("_id");
+    filter.doctor = { $in: matchingDoctors.map((d) => d._id) };
+  }
+
+  // Search specifically by patient name
+  if (query.patientName && !query.patient) {
+    const safePatientName = query.patientName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const matchingPatients = await Patient.find({
+      name: { $regex: safePatientName, $options: "i" },
+    }).select("_id");
+    filter.patient = { $in: matchingPatients.map((p) => p._id) };
+  }
+
+  // General search across doctor name and patient name
+  if (query.search) {
+    const safeSearch = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const [matchingPatients, matchingDoctors] = await Promise.all([
+      Patient.find({
+        name: { $regex: safeSearch, $options: "i" },
+      }).select("_id"),
+      Doctor.find({
+        name: { $regex: safeSearch, $options: "i" },
+      }).select("_id"),
+    ]);
+
+    const patientIds = matchingPatients.map((p) => p._id);
+    const doctorIds = matchingDoctors.map((d) => d._id);
+
+    const searchConditions = [
+      { patient: { $in: patientIds } },
+      { doctor: { $in: doctorIds } },
+    ];
+
+    if (filter.$or) {
+      filter.$and = [{ $or: filter.$or }, { $or: searchConditions }];
+      delete filter.$or;
+    } else {
+      filter.$or = searchConditions;
+    }
+  }
+
+
   const [appointments, total] = await Promise.all([
     Appointment.find(filter)
       .populate("patient", "name phone email gender")
