@@ -5,8 +5,15 @@ const Branch = require("../models/branch.model");
 const appError = require("../utils/app.error");
 const { FAIL } = require("../utils/http.status");
 const { getPagination, buildMeta } = require("../helpers/pagination");
+const {
+  formatPhoneForWhatsApp,
+  buildPrescriptionWhatsAppMessage,
+  generateWhatsAppUrl,
+} = require("../helpers/prescription.helper");
+const { sendWhatsAppMessage } = require("./whatsapp.service");
 
 //================== CREATE PRESCRIPTION SERVICE
+
 
 const createPrescriptionService = async (data) => {
   // Validate Patient
@@ -146,10 +153,54 @@ const deletePrescriptionService = async (id) => {
   return deletedPrescription;
 };
 
+//================== SEND PRESCRIPTION VIA WHATSAPP SERVICE
+
+const sendPrescriptionWhatsAppService = async (id, customPhone) => {
+  const prescription = await Prescription.findById(id)
+    .populate("patient", "name phone email gender dateOfBirth")
+    .populate("doctor", "name specialty phone")
+    .populate("branch", "name address phone");
+
+  if (!prescription) {
+    throw appError.createError(FAIL, "Prescription not found", 404);
+  }
+
+  const rawPhone = customPhone || prescription.patient?.phone;
+  if (!rawPhone || !rawPhone.trim()) {
+    throw appError.createError(
+      FAIL,
+      "No phone number provided in request body and no phone number found for this patient",
+      400
+    );
+  }
+
+  const formattedPhone = formatPhoneForWhatsApp(rawPhone);
+  const message = buildPrescriptionWhatsAppMessage(prescription);
+  const whatsappUrl = generateWhatsAppUrl(formattedPhone, message);
+
+  const apiResult = await sendWhatsAppMessage({
+    to: formattedPhone,
+    message,
+  });
+
+  return {
+    prescriptionId: prescription._id,
+    patientName: prescription.patient?.name,
+    doctorName: prescription.doctor?.name,
+    phone: formattedPhone,
+    whatsappUrl,
+    message,
+    sentViaApi: apiResult.sentViaApi,
+    apiResponse: apiResult.providerResponse || apiResult.error || null,
+  };
+};
+
 module.exports = {
   createPrescriptionService,
   getAllPrescriptionsService,
   getPrescriptionByIdService,
   updatePrescriptionService,
   deletePrescriptionService,
+  sendPrescriptionWhatsAppService,
 };
+

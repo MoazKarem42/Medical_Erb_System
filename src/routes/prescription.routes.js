@@ -4,6 +4,7 @@ const {
   createPrescriptionValidator,
   updatePrescriptionValidator,
   prescriptionIdValidator,
+  sendPrescriptionWhatsAppValidator,
 } = require("../validators/prescription.validator");
 
 const {
@@ -12,7 +13,9 @@ const {
   getPrescriptionByIdController,
   updatePrescriptionController,
   deletePrescriptionController,
+  sendPrescriptionWhatsAppController,
 } = require("../controller/prescription.controller");
+
 
 const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
@@ -53,4 +56,13 @@ router
     deletePrescriptionController,
   );
 
+router.post(
+  "/:id/whatsapp",
+  allowedTo(ADMIN, DOCTOR),
+  sendPrescriptionWhatsAppValidator,
+  validateMiddleware,
+  sendPrescriptionWhatsAppController,
+);
+
 module.exports = router;
+

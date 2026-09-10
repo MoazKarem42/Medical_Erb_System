@@ -5,8 +5,10 @@ const {
   getPrescriptionByIdService,
   updatePrescriptionService,
   deletePrescriptionService,
+  sendPrescriptionWhatsAppService,
 } = require("../services/prescription.service");
 const { SUCCESS } = require("../utils/http.status");
+
 
 //================== CREATE PRESCRIPTION CONTROLLER
 
@@ -64,10 +66,27 @@ const deletePrescriptionController = asyncErrorWrapper(async (req, res) => {
   });
 });
 
+//================== SEND PRESCRIPTION WHATSAPP CONTROLLER
+
+const sendPrescriptionWhatsAppController = asyncErrorWrapper(async (req, res) => {
+  const result = await sendPrescriptionWhatsAppService(
+    req.params.id,
+    req.body.phone
+  );
+
+  return res.status(200).json({
+    status: SUCCESS,
+    message: "Prescription WhatsApp details prepared successfully",
+    data: result,
+  });
+});
+
 module.exports = {
   createPrescriptionController,
   getAllPrescriptionsController,
   getPrescriptionByIdController,
   updatePrescriptionController,
   deletePrescriptionController,
+  sendPrescriptionWhatsAppController,
 };
+
