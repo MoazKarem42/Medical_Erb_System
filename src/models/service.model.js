@@ -14,8 +14,6 @@ const serviceSchema = new Schema(
       trim: true,
       default: "",
     },
-    // نص حر بدل enum مقفول، عشان كل تخصص طبي يقدر يبتكر فئاته الخاصة
-    // (Laser, Dental Cleaning, Physiotherapy Session...) من غير تعديل الكود.
     category: {
       type: String,
       trim: true,
@@ -26,7 +24,6 @@ const serviceSchema = new Schema(
       required: [true, "Price Is Required"],
       min: [0, "Price Can Not Be Negative"],
     },
-    // بالدقايق، عشان يتحسب بيها جدول الأطباء ووقت الحجز
     duration: {
       type: Number,
       min: [0, "Duration Can Not Be Negative"],
@@ -37,10 +34,6 @@ const serviceSchema = new Schema(
       ref: "Branch",
       required: [true, "Branch Is Required"],
     },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -50,7 +43,6 @@ const serviceSchema = new Schema(
 );
 
 serviceSchema.index({ branch: 1 });
-serviceSchema.index({ branch: 1, isActive: 1 });
 
 const Service = model("Service", serviceSchema);
 module.exports = Service;
