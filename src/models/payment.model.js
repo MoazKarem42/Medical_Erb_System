@@ -2,68 +2,46 @@ const { Schema, model } = require("mongoose");
 
 const paymentSchema = new Schema(
   {
-    // اختياري: الفورم بيسمح بتسجيل دفعة "بدون فاتورة" (دفعة على الحساب مثلاً)
     invoice: {
       type: Schema.Types.ObjectId,
       ref: "Invoice",
-      default: null,
+      required: [true, "Invoice Is Required"],
     },
     patient: {
       type: Schema.Types.ObjectId,
       ref: "Patient",
       required: [true, "Patient Is Required"],
     },
-    branch: {
-      type: Schema.Types.ObjectId,
-      ref: "Branch",
-      required: [true, "Branch Is Required"],
-    },
     amount: {
       type: Number,
       required: [true, "Amount Is Required"],
-      min: [0.01, "Amount Must Be Greater Than 0"],
+      min: [1, "Amount Must Be At Least 1"],
     },
     paymentMethod: {
       type: String,
-      enum: {
-        values: ["cash", "card", "bank_transfer", "online", "insurance"],
-        message: "{VALUE} Is Not A Valid Payment Method",
-      },
-      required: [true, "Payment Method Is Required"],
-    },
-    paymentDate: {
-      type: Date,
-      required: [true, "Payment Date Is Required"],
-      default: Date.now,
-    },
-    transactionNumber: {
-      type: String,
-      trim: true,
-      default: undefined, // undefined بدل "" عشان الـ sparse index يشتغل صح
-    },
-    reference: {
-      type: String,
-      trim: true,
-      default: "",
+      enum: ["cash", "card", "bank_transfer", "online"],
+      default: "cash",
     },
     notes: {
       type: String,
       trim: true,
       default: "",
     },
-    receivedBy: {
+    paymentDate: {
+      type: Date,
+      default: Date.now,
+    },
+    createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 );
 
 paymentSchema.index({ invoice: 1 });
 paymentSchema.index({ patient: 1 });
-paymentSchema.index({ paymentDate: 1 });
-paymentSchema.index({ patient: 1, paymentDate: 1 });
-paymentSchema.index({ transactionNumber: 1 }, { sparse: true });
+paymentSchema.index({ paymentDate: -1 });
 
 const Payment = model("Payment", paymentSchema);
 module.exports = Payment;

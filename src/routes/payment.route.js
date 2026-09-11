@@ -1,0 +1,52 @@
+const express = require("express");
+
+const {
+  createPaymentValidator,
+  updatePaymentValidator,
+  paymentIdValidator,
+} = require("../validators/payment.validator");
+
+const {
+  createPaymentController,
+  getAllPaymentsController,
+  getPaymentByIdController,
+  updatePaymentController,
+  deletePaymentController,
+} = require("../controller/payment.controller");
+
+const validateMiddleware = require("../middlewares/validator");
+const authenticate = require("../middlewares/authenticate");
+const allowedTo = require("../middlewares/allowed.middleare");
+const { ADMIN, RECEPTIONIST, ACCOUNTANT } = require("../utils/roles");
+
+const router = express.Router();
+
+router.use(authenticate);
+
+router
+  .route("/")
+  .post(
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    createPaymentValidator,
+    validateMiddleware,
+    createPaymentController,
+  )
+  .get(getAllPaymentsController);
+
+router
+  .route("/:id")
+  .get(paymentIdValidator, validateMiddleware, getPaymentByIdController)
+  .patch(
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    updatePaymentValidator,
+    validateMiddleware,
+    updatePaymentController,
+  )
+  .delete(
+    allowedTo(ADMIN),
+    paymentIdValidator,
+    validateMiddleware,
+    deletePaymentController,
+  );
+
+module.exports = router;
