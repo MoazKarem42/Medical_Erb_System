@@ -1,0 +1,33 @@
+const express = require("express");
+
+const { dashboardQueryValidator } = require("../validators/dashboard.validator");
+const {
+  getDashboardOverviewController,
+  getDashboardAnalyticsController,
+} = require("../controller/dashboard.controller");
+
+const validateMiddleware = require("../middlewares/validator");
+const authenticate = require("../middlewares/authenticate");
+const allowedTo = require("../middlewares/allowed.middleare");
+const { ADMIN, ACCOUNTANT } = require("../utils/roles");
+
+const router = express.Router();
+
+router.use(authenticate);
+router.use(allowedTo(ADMIN, ACCOUNTANT));
+
+router.get(
+  "/overview",
+  dashboardQueryValidator,
+  validateMiddleware,
+  getDashboardOverviewController,
+);
+
+router.get(
+  "/analytics",
+  dashboardQueryValidator,
+  validateMiddleware,
+  getDashboardAnalyticsController,
+);
+
+module.exports = router;

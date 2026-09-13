@@ -1,11 +1,7 @@
 const Payment = require("../models/payment.model");
 const Invoice = require("../models/invoice.model");
 
-/**
- * Populate standard references for Payment query
- * @param {import("mongoose").Query} query
- * @returns {import("mongoose").Query}
- */
+
 const populatePayment = (query) =>
   query
     .populate(
@@ -15,11 +11,7 @@ const populatePayment = (query) =>
     .populate("patient", "name phone email gender")
     .populate("createdBy", "name email role");
 
-/**
- * Build filter object for getAll query
- * @param {Object} query
- * @returns {Object}
- */
+
 const buildPaymentFilter = (query) => {
   const filter = {};
 
@@ -42,11 +34,7 @@ const buildPaymentFilter = (query) => {
   return filter;
 };
 
-/**
- * Recalculate and synchronize invoice paidAmount, remainingAmount, and status based on all its payments
- * @param {string|import("mongoose").Types.ObjectId} invoiceId
- * @returns {Promise<import("../models/invoice.model")|null>}
- */
+
 const syncInvoicePaymentStatus = async (invoiceId) => {
   const invoice = await Invoice.findById(invoiceId);
   if (!invoice) return null;
