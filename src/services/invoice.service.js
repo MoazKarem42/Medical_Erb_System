@@ -70,6 +70,7 @@ const createInvoiceService = async (req) => {
   data.status = data.status || totals.status;
 
   data.invoiceNumber = await generateInvoiceNumber();
+  console.log(data.invoiceNumber , 'invvvvvv')
 
   if (req.user) {
     data.createdBy = req.user._id || req.user.id;
