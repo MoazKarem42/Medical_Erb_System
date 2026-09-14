@@ -2,6 +2,10 @@ require("dotenv").config();
 const mongoose = require("mongoose");
 const app = require("./src/app");
 
+
+console.log("DEBUG: DB_URL is set?", Boolean(process.env.DB_URL), "| length:", (process.env.DB_URL || "").length);
+
+
 const connectDB = async () => {
   try {
     if (mongoose.connection.readyState >= 1) return;
