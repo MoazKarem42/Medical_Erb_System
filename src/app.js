@@ -28,6 +28,28 @@ app.use(morgan("dev"));
 
 app.get("/health", (req, res) => res.json({ status: "ok" }));
 
+
+
+// cash db
+const mongoose = require("mongoose");
+app.use(async (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    try {
+      const { connectDB } = require("../server");
+      await connectDB();
+    } catch (err) {
+      return res.status(503).json({
+        status: 503,
+        message: "Database connection failed",
+        statusText: "error",
+        data: null,
+      });
+    }
+  }
+  next();
+});
+
+
 //=============== ALL ROUTES
 app.use("/api/users", userRouter);
 app.use("/api/auth", authRoutes);
@@ -43,6 +65,11 @@ app.use("/api/invoices", invoiceRouter);
 app.use("/api/payments", paymentRouter);
 app.use("/api/expenses", expenseRouter);
 app.use("/api/dashboard", dashboardRouter);
+
+
+
+
+
 
 //=============== UN FOUNDED ROUTES
 app.use((req, res) => {
