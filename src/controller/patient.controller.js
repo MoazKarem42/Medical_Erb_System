@@ -5,6 +5,7 @@ const {
   getPatientByIdService,
   updatePatientService,
   deletePatientService,
+  getPatientStatementService,
 } = require("../services/patient.service");
 const { SUCCESS } = require("../utils/http.status");
 
@@ -64,10 +65,22 @@ const deletePatientController = asyncErrorWrapper(async (req, res) => {
   });
 });
 
+//================== GET PATIENT STATEMENT CONTROLLER
+
+const getPatientStatementController = asyncErrorWrapper(async (req, res) => {
+  const statement = await getPatientStatementService(req.params.id);
+
+  return res.status(200).json({
+    status: SUCCESS,
+    data: statement,
+  });
+});
+
 module.exports = {
   createPatientController,
   getAllPatientsController,
   getPatientByIdController,
   updatePatientController,
   deletePatientController,
+  getPatientStatementController,
 };

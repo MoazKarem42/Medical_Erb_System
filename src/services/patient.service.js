@@ -1,4 +1,6 @@
 const Patient = require("../models/patient.model");
+const Invoice = require("../models/invoice.model");
+const Payment = require("../models/payment.model");
 const Branch = require("../models/branch.model");
 const cloudinary = require("../config/cloudinary");
 const appError = require("../utils/app.error");
@@ -19,7 +21,9 @@ const createPatientService = async (req) => {
   // Check duplicate nationalId if provided
   if (data.nationalId) {
     data.nationalId = data.nationalId.trim();
-    const existingPatient = await Patient.findOne({ nationalId: data.nationalId });
+    const existingPatient = await Patient.findOne({
+      nationalId: data.nationalId,
+    });
     if (existingPatient) {
       throw appError.createError(
         FAIL,
@@ -135,14 +139,10 @@ const updatePatientService = async (id, req) => {
     data.photo = uploadedImage.secure_url;
   }
 
-  const updatedPatient = await Patient.findByIdAndUpdate(
-    id,
-    data,
-    {
-      new: true,
-      runValidators: true,
-    },
-  )
+  const updatedPatient = await Patient.findByIdAndUpdate(id, data, {
+    new: true,
+    runValidators: true,
+  })
     .populate("branch", "name phone address")
     .populate("createdBy", "name email role");
 
@@ -165,10 +165,106 @@ const deletePatientService = async (id) => {
   return deletedPatient;
 };
 
+//================== GET PATIENT STATEMENT SERVICE
+
+const getPatientStatementService = async (patientId) => {
+  const patient = await Patient.findById(patientId).select("name phone email");
+  if (!patient) {
+    throw appError.createError(FAIL, "Patient not found", 404);
+  }
+
+  const [invoices, payments] = await Promise.all([
+    Invoice.find({ patient: patientId })
+      .populate("service", "name")
+      .populate("doctor", "name specialty")
+      .sort({ createdAt: -1 }),
+    Payment.find({ patient: patientId })
+      .populate("invoice", "invoiceNumber")
+      .sort({ paymentDate: -1, createdAt: -1 }),
+  ]);
+
+  const totalBilled = Number(
+    invoices.reduce((sum, inv) => sum + (Number(inv.total) || 0), 0).toFixed(2),
+  );
+  const totalPaid = Number(
+    payments
+      .reduce((sum, pay) => sum + (Number(pay.amount) || 0), 0)
+      .toFixed(2),
+  );
+  const totalRemaining = Number((totalBilled - totalPaid).toFixed(2));
+
+  const invoiceTransactions = invoices.map((inv) => ({
+    _id: inv._id,
+    type: "INVOICE",
+    date: inv.issueDate || inv.createdAt,
+    referenceNumber: inv.invoiceNumber,
+    description: inv.service?.name
+      ? `Invoice for service: ${inv.service.name}`
+      : inv.notes || "Medical service invoice",
+    amount: Number((inv.total || 0).toFixed(2)),
+    paidAmount: Number((inv.paidAmount || 0).toFixed(2)),
+    remainingAmount: Number((inv.remainingAmount || 0).toFixed(2)),
+    status: inv.status,
+    doctor: inv.doctor
+      ? {
+          _id: inv.doctor._id,
+          name: inv.doctor.name,
+          specialty: inv.doctor.specialty,
+        }
+      : null,
+    service: inv.service
+      ? {
+          _id: inv.service._id,
+          name: inv.service.name,
+        }
+      : null,
+    notes: inv.notes || "",
+  }));
+
+  const paymentTransactions = payments.map((pay) => ({
+    _id: pay._id,
+    type: "PAYMENT",
+    date: pay.paymentDate || pay.createdAt,
+    referenceNumber: `#PAY-${pay._id.toString().slice(-6).toUpperCase()}`,
+    description: pay.notes
+      ? `Cash payment via: ${pay.paymentMethod || "cash"} - ${pay.notes}`
+      : `Cash payment via: ${pay.paymentMethod || "cash"}`,
+    amount: Number((pay.amount || 0).toFixed(2)),
+    paymentMethod: pay.paymentMethod || "cash",
+    notes: pay.notes || "",
+    invoice: pay.invoice
+      ? {
+          _id: pay.invoice._id,
+          invoiceNumber: pay.invoice.invoiceNumber,
+        }
+      : null,
+  }));
+
+  const transactions = [...invoiceTransactions, ...paymentTransactions].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
+  );
+
+  return {
+    patient: {
+      _id: patient._id,
+      name: patient.name,
+      phone: patient.phone,
+      email: patient.email,
+    },
+    summary: {
+      totalBilled,
+      totalPaid,
+      totalRemaining,
+    },
+    transactions,
+  };
+};
+
 module.exports = {
   createPatientService,
   getAllPatientsService,
   getPatientByIdService,
   updatePatientService,
   deletePatientService,
+  getPatientStatementService,
 };

@@ -12,13 +12,14 @@ const {
   getPatientByIdController,
   updatePatientController,
   deletePatientController,
+  getPatientStatementController,
 } = require("../controller/patient.controller");
 
 const upload = require("../middlewares/upload.middleware");
 const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, RECEPTIONIST, DOCTOR } = require("../utils/roles");
+const { ADMIN, RECEPTIONIST, DOCTOR, ACCOUNTANT } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -34,6 +35,15 @@ router
     createPatientController,
   )
   .get(getAllPatientsController);
+
+router
+  .route("/:id/statement")
+  .get(
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    patientIdValidator,
+    validateMiddleware,
+    getPatientStatementController,
+  );
 
 router
   .route("/:id")
