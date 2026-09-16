@@ -18,6 +18,7 @@ const invoiceRouter = require("./routes/invoice.route");
 const paymentRouter = require("./routes/payment.route");
 const expenseRouter = require("./routes/expense.route");
 const dashboardRouter = require("./routes/dashboard.route");
+const reminderRouter = require("./routes/reminder.routes");
 const app = express();
 
 app.use(helmet());
@@ -65,6 +66,7 @@ app.use("/api/invoices", invoiceRouter);
 app.use("/api/payments", paymentRouter);
 app.use("/api/expenses", expenseRouter);
 app.use("/api/dashboard", dashboardRouter);
+app.use("/api/reminders", reminderRouter);
 
 
 
