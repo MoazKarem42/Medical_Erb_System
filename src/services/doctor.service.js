@@ -111,7 +111,8 @@ const getAllDoctorsService = async (query) => {
       .populate("user", "name email role")
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Doctor.countDocuments(filter),
   ]);
 
@@ -123,7 +124,8 @@ const getAllDoctorsService = async (query) => {
 const getDoctorByIdService = async (id) => {
   const doctor = await Doctor.findOne({ _id: id, isActive: true })
     .populate("branch", "name")
-    .populate("user", "name email role");
+    .populate("user", "name email role")
+    .lean();
 
   if (!doctor) {
     throw appError.createError(FAIL, "Doctor not found", 404);

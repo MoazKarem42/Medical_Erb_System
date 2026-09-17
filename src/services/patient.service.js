@@ -6,31 +6,35 @@ const cloudinary = require("../config/cloudinary");
 const appError = require("../utils/app.error");
 const { FAIL } = require("../utils/http.status");
 const { getPagination, buildMeta } = require("../helpers/pagination");
+const { deleteCachePattern } = require("../utils/cache");
 
 //================== CREATE PATIENT SERVICE
 
 const createPatientService = async (req) => {
   const data = { ...req.body };
 
-  // Check if branch exists
-  const branchExists = await Branch.findById(data.branch);
+  if (data.nationalId) {
+    data.nationalId = data.nationalId.trim();
+  }
+
+  // Parallel branch and nationalId validation
+  const [branchExists, existingPatient] = await Promise.all([
+    Branch.findById(data.branch).select("_id").lean(),
+    data.nationalId
+      ? Patient.findOne({ nationalId: data.nationalId }).select("_id").lean()
+      : Promise.resolve(null),
+  ]);
+
   if (!branchExists) {
     throw appError.createError(FAIL, "Branch not found", 404);
   }
 
-  // Check duplicate nationalId if provided
-  if (data.nationalId) {
-    data.nationalId = data.nationalId.trim();
-    const existingPatient = await Patient.findOne({
-      nationalId: data.nationalId,
-    });
-    if (existingPatient) {
-      throw appError.createError(
-        FAIL,
-        "Patient with this national ID already exists",
-        409,
-      );
-    }
+  if (existingPatient) {
+    throw appError.createError(
+      FAIL,
+      "Patient with this national ID already exists",
+      409,
+    );
   }
 
   if (data.email) {
@@ -55,6 +59,7 @@ const createPatientService = async (req) => {
     { path: "createdBy", select: "name email role" },
   ]);
 
+  deleteCachePattern("dashboard:");
   return newPatient;
 };
 
@@ -82,7 +87,8 @@ const getAllPatientsService = async (query) => {
       .populate("createdBy", "name email role")
       .sort({ createdAt: -1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Patient.countDocuments(filter),
   ]);
 
@@ -94,7 +100,8 @@ const getAllPatientsService = async (query) => {
 const getPatientByIdService = async (id) => {
   const patient = await Patient.findById(id)
     .populate("branch", "name phone address")
-    .populate("createdBy", "name email role");
+    .populate("createdBy", "name email role")
+    .lean();
 
   if (!patient) {
     throw appError.createError(FAIL, "Patient not found", 404);
@@ -108,26 +115,30 @@ const getPatientByIdService = async (id) => {
 const updatePatientService = async (id, req) => {
   const data = { ...req.body };
 
-  if (data.branch) {
-    const branchExists = await Branch.findById(data.branch);
-    if (!branchExists) {
-      throw appError.createError(FAIL, "Branch not found", 404);
-    }
-  }
-
   if (data.nationalId) {
     data.nationalId = data.nationalId.trim();
-    const existingPatient = await Patient.findOne({
-      nationalId: data.nationalId,
-      _id: { $ne: id },
-    });
-    if (existingPatient) {
-      throw appError.createError(
-        FAIL,
-        "Patient with this national ID already exists",
-        409,
-      );
-    }
+  }
+
+  const [branchExists, existingPatient] = await Promise.all([
+    data.branch ? Branch.findById(data.branch).select("_id").lean() : Promise.resolve(true),
+    data.nationalId
+      ? Patient.findOne({
+          nationalId: data.nationalId,
+          _id: { $ne: id },
+        }).select("_id").lean()
+      : Promise.resolve(null),
+  ]);
+
+  if (data.branch && !branchExists) {
+    throw appError.createError(FAIL, "Branch not found", 404);
+  }
+
+  if (existingPatient) {
+    throw appError.createError(
+      FAIL,
+      "Patient with this national ID already exists",
+      409,
+    );
   }
 
   if (data.email) {
@@ -150,6 +161,7 @@ const updatePatientService = async (id, req) => {
     throw appError.createError(FAIL, "Patient not found", 404);
   }
 
+  deleteCachePattern("dashboard:");
   return updatedPatient;
 };
 
@@ -162,13 +174,14 @@ const deletePatientService = async (id) => {
     throw appError.createError(FAIL, "Patient not found", 404);
   }
 
+  deleteCachePattern("dashboard:");
   return deletedPatient;
 };
 
 //================== GET PATIENT STATEMENT SERVICE
 
 const getPatientStatementService = async (patientId) => {
-  const patient = await Patient.findById(patientId).select("name phone email");
+  const patient = await Patient.findById(patientId).select("name phone email").lean();
   if (!patient) {
     throw appError.createError(FAIL, "Patient not found", 404);
   }
@@ -177,10 +190,12 @@ const getPatientStatementService = async (patientId) => {
     Invoice.find({ patient: patientId })
       .populate("service", "name")
       .populate("doctor", "name specialty")
-      .sort({ createdAt: -1 }),
+      .sort({ createdAt: -1 })
+      .lean(),
     Payment.find({ patient: patientId })
       .populate("invoice", "invoiceNumber")
-      .sort({ paymentDate: -1, createdAt: -1 }),
+      .sort({ paymentDate: -1, createdAt: -1 })
+      .lean(),
   ]);
 
   const totalBilled = Number(

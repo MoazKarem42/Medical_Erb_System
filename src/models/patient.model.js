@@ -79,7 +79,9 @@ const patientSchema = new Schema(
 
 patientSchema.index({ phone: 1 });
 patientSchema.index({ branch: 1 });
+patientSchema.index({ name: 1 });
 patientSchema.index({ branch: 1, name: 1 });
+patientSchema.index({ branch: 1, createdAt: -1 });
 
 const Patient = model("Patient", patientSchema);
 module.exports = Patient;

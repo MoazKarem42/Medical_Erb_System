@@ -9,6 +9,7 @@ const {
   buildPaymentFilter,
   syncInvoicePaymentStatus,
 } = require("../helpers/payment.helper");
+const { deleteCachePattern } = require("../utils/cache");
 
 //================== CREATE PAYMENT SERVICE
 
@@ -61,6 +62,7 @@ const createPaymentService = async (req) => {
   // Sync invoice paidAmount, remainingAmount and status
   await syncInvoicePaymentStatus(invoice._id);
 
+  deleteCachePattern("dashboard:");
   return await getPaymentByIdService(newPayment._id);
 };
 
@@ -76,7 +78,7 @@ const getAllPaymentsService = async (query) => {
         .sort({ paymentDate: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit),
-    ),
+    ).lean(),
     Payment.countDocuments(filter),
   ]);
 
@@ -86,7 +88,7 @@ const getAllPaymentsService = async (query) => {
 //================== GET PAYMENT BY ID SERVICE
 
 const getPaymentByIdService = async (id) => {
-  const payment = await populatePayment(Payment.findById(id));
+  const payment = await populatePayment(Payment.findById(id)).lean();
 
   if (!payment) {
     throw appError.createError(FAIL, "Payment not found", 404);
@@ -171,6 +173,7 @@ const updatePaymentService = async (id, req) => {
     await syncInvoicePaymentStatus(data.invoice);
   }
 
+  deleteCachePattern("dashboard:");
   return updatedPayment;
 };
 
@@ -186,6 +189,7 @@ const deletePaymentService = async (id) => {
   // Sync invoice after payment deletion
   await syncInvoicePaymentStatus(deletedPayment.invoice);
 
+  deleteCachePattern("dashboard:");
   return deletedPayment;
 };
 

@@ -11,36 +11,32 @@ const {
   getDayDateRange,
   validateDoctorAvailability,
 } = require("../helpers/appointment.helper");
+const { deleteCachePattern } = require("../utils/cache");
 
 //================== CREATE APPOINTMENT SERVICE
 
 const createAppointmentService = async (req) => {
   const data = { ...req.body };
 
-  // Validate Doctor
-  const doctor = await Doctor.findOne({ _id: data.doctor, isActive: true });
+  // Parallel validations for Doctor, Patient, Branch, and Room
+  const [doctor, patient, branch, room] = await Promise.all([
+    Doctor.findOne({ _id: data.doctor, isActive: true }),
+    Patient.findById(data.patient).select("_id").lean(),
+    Branch.findById(data.branch).select("_id").lean(),
+    data.room ? Room.findById(data.room).select("_id").lean() : Promise.resolve(null),
+  ]);
+
   if (!doctor) {
     throw appError.createError(FAIL, "Doctor not found or inactive", 404);
   }
-
-  // Validate Patient
-  const patient = await Patient.findById(data.patient);
   if (!patient) {
     throw appError.createError(FAIL, "Patient not found", 404);
   }
-
-  // Validate Branch
-  const branch = await Branch.findById(data.branch);
   if (!branch) {
     throw appError.createError(FAIL, "Branch not found", 404);
   }
-
-  // Validate Room if provided
-  if (data.room) {
-    const room = await Room.findById(data.room);
-    if (!room) {
-      throw appError.createError(FAIL, "Room not found", 404);
-    }
+  if (data.room && !room) {
+    throw appError.createError(FAIL, "Room not found", 404);
   }
 
   // Compute endTime if not provided
@@ -81,6 +77,7 @@ const createAppointmentService = async (req) => {
     { path: "createdBy", select: "name email role" },
   ]);
 
+  deleteCachePattern("dashboard:");
   return newAppointment;
 };
 
@@ -106,7 +103,7 @@ const getAllAppointmentsService = async (query) => {
     const safeDoctorName = query.doctorName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const matchingDoctors = await Doctor.find({
       name: { $regex: safeDoctorName, $options: "i" },
-    }).select("_id");
+    }).select("_id").lean();
     filter.doctor = { $in: matchingDoctors.map((d) => d._id) };
   }
 
@@ -115,7 +112,7 @@ const getAllAppointmentsService = async (query) => {
     const safePatientName = query.patientName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const matchingPatients = await Patient.find({
       name: { $regex: safePatientName, $options: "i" },
-    }).select("_id");
+    }).select("_id").lean();
     filter.patient = { $in: matchingPatients.map((p) => p._id) };
   }
 
@@ -125,10 +122,10 @@ const getAllAppointmentsService = async (query) => {
     const [matchingPatients, matchingDoctors] = await Promise.all([
       Patient.find({
         name: { $regex: safeSearch, $options: "i" },
-      }).select("_id"),
+      }).select("_id").lean(),
       Doctor.find({
         name: { $regex: safeSearch, $options: "i" },
-      }).select("_id"),
+      }).select("_id").lean(),
     ]);
 
     const patientIds = matchingPatients.map((p) => p._id);
@@ -157,7 +154,8 @@ const getAllAppointmentsService = async (query) => {
       .populate("createdBy", "name email role")
       .sort({ date: 1, startTime: 1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Appointment.countDocuments(filter),
   ]);
 
@@ -172,7 +170,8 @@ const getAppointmentByIdService = async (id) => {
     .populate("doctor", "name specialty phone consultationFee")
     .populate("branch", "name address phone")
     .populate("room", "name number type floor")
-    .populate("createdBy", "name email role");
+    .populate("createdBy", "name email role")
+    .lean();
 
   if (!appointment) {
     throw appError.createError(FAIL, "Appointment not found", 404);
@@ -192,30 +191,27 @@ const updateAppointmentService = async (id, req) => {
   }
 
   const doctorId = data.doctor || existingAppointment.doctor;
-  const doctor = await Doctor.findOne({ _id: doctorId, isActive: true });
+  const [doctor, patientExists, branchExists, roomExists] = await Promise.all([
+    Doctor.findOne({ _id: doctorId, isActive: true }),
+    data.patient ? Patient.findById(data.patient).select("_id").lean() : Promise.resolve(true),
+    data.branch ? Branch.findById(data.branch).select("_id").lean() : Promise.resolve(true),
+    data.room ? Room.findById(data.room).select("_id").lean() : Promise.resolve(true),
+  ]);
+
   if (!doctor) {
     throw appError.createError(FAIL, "Doctor not found or inactive", 404);
   }
 
-  if (data.patient) {
-    const patientExists = await Patient.findById(data.patient);
-    if (!patientExists) {
-      throw appError.createError(FAIL, "Patient not found", 404);
-    }
+  if (data.patient && !patientExists) {
+    throw appError.createError(FAIL, "Patient not found", 404);
   }
 
-  if (data.branch) {
-    const branchExists = await Branch.findById(data.branch);
-    if (!branchExists) {
-      throw appError.createError(FAIL, "Branch not found", 404);
-    }
+  if (data.branch && !branchExists) {
+    throw appError.createError(FAIL, "Branch not found", 404);
   }
 
-  if (data.room) {
-    const roomExists = await Room.findById(data.room);
-    if (!roomExists) {
-      throw appError.createError(FAIL, "Room not found", 404);
-    }
+  if (data.room && !roomExists) {
+    throw appError.createError(FAIL, "Room not found", 404);
   }
 
   const targetDate = data.date || existingAppointment.date;
@@ -265,6 +261,7 @@ const updateAppointmentService = async (id, req) => {
     .populate("room", "name number type floor")
     .populate("createdBy", "name email role");
 
+  deleteCachePattern("dashboard:");
   return updatedAppointment;
 };
 
@@ -286,6 +283,7 @@ const deleteAppointmentService = async (id) => {
     throw appError.createError(FAIL, "Appointment not found", 404);
   }
 
+  deleteCachePattern("dashboard:");
   return {message:"Appointment Canceled Successfully"};
 };
 

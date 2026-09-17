@@ -42,7 +42,7 @@ const getAllMedicalRecordsService = async (query) => {
         .sort({ visitDate: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit)
-    ),
+    ).lean(),
     MedicalRecord.countDocuments(filter),
   ]);
 
@@ -54,7 +54,7 @@ const getAllMedicalRecordsService = async (query) => {
 const getMedicalRecordByIdService = async (id) => {
   const record = await populateMedicalRecord(
     MedicalRecord.findOne({ _id: id, isDeleted: false })
-  );
+  ).lean();
 
   if (!record) {
     throw appError.createError(FAIL, "Medical record not found", 404);

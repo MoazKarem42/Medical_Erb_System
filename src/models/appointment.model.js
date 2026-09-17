@@ -95,10 +95,12 @@ appointmentSchema.index({ patient: 1 });
 appointmentSchema.index({ branch: 1 });
 appointmentSchema.index({ status: 1 });
 
-appointmentSchema.index({ doctor: 1, date: 1 }); 
+appointmentSchema.index({ date: 1, startTime: 1 });
+appointmentSchema.index({ doctor: 1, date: 1, startTime: 1 }); 
 appointmentSchema.index({ patient: 1, date: 1 }); 
-appointmentSchema.index({ branch: 1, date: 1 });
+appointmentSchema.index({ branch: 1, date: 1, startTime: 1 });
 appointmentSchema.index({ status: 1, date: 1 });
+appointmentSchema.index({ branch: 1, status: 1, date: 1 });
 
 const Appointment = model("Appointment", appointmentSchema);
 module.exports = Appointment;

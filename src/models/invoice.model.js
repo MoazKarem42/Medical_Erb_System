@@ -85,6 +85,9 @@ invoiceSchema.index({ branch: 1 });
 invoiceSchema.index({ status: 1 });
 invoiceSchema.index({ issueDate: -1 });
 invoiceSchema.index({ service: 1 });
+invoiceSchema.index({ branch: 1, issueDate: -1 });
+invoiceSchema.index({ branch: 1, status: 1 });
+invoiceSchema.index({ patient: 1, createdAt: -1 });
 
 const Invoice = model("Invoice", invoiceSchema);
 module.exports = Invoice;

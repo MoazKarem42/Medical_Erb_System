@@ -10,6 +10,7 @@ const {
   deleteReceiptFromCloudinary,
   aggregateExpenseSummary,
 } = require("../helpers/expense.helper");
+const { deleteCachePattern } = require("../utils/cache");
 
 //================== CREATE EXPENSE SERVICE
 
@@ -17,7 +18,7 @@ const createExpenseService = async (req) => {
   const data = { ...req.body };
 
   // Validate branch existence
-  const branch = await Branch.findById(data.branch);
+  const branch = await Branch.findById(data.branch).select("_id").lean();
   if (!branch) {
     throw appError.createError(FAIL, "Branch not found", 404);
   }
@@ -39,6 +40,7 @@ const createExpenseService = async (req) => {
   const newExpense = new Expense(data);
   await newExpense.save();
 
+  deleteCachePattern("dashboard:");
   return await getExpenseByIdService(newExpense._id);
 };
 
@@ -54,7 +56,7 @@ const getAllExpensesService = async (query) => {
         .sort({ date: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit),
-    ),
+    ).lean(),
     Expense.countDocuments(filter),
   ]);
 
@@ -64,7 +66,7 @@ const getAllExpensesService = async (query) => {
 //================== GET EXPENSE BY ID SERVICE
 
 const getExpenseByIdService = async (id) => {
-  const expense = await populateExpense(Expense.findById(id));
+  const expense = await populateExpense(Expense.findById(id)).lean();
 
   if (!expense) {
     throw appError.createError(FAIL, "Expense not found", 404);
@@ -107,6 +109,7 @@ const updateExpenseService = async (id, req) => {
     Expense.findByIdAndUpdate(id, data, { new: true, runValidators: true }),
   );
 
+  deleteCachePattern("dashboard:");
   return updatedExpense;
 };
 
@@ -124,6 +127,7 @@ const deleteExpenseService = async (id) => {
     await deleteReceiptFromCloudinary(deletedExpense.receiptImage.publicId);
   }
 
+  deleteCachePattern("dashboard:");
   return deletedExpense;
 };
 

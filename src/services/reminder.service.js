@@ -120,7 +120,8 @@ const getAllRemindersService = async (query) => {
       .populate("createdBy", "name username email role")
       .sort({ reminderDate: 1, createdAt: 1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Reminder.countDocuments(filter),
   ]);
 
@@ -156,7 +157,8 @@ const getDueRemindersService = async (query) => {
       .populate("createdBy", "name username email role")
       .sort({ reminderDate: 1, createdAt: 1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Reminder.countDocuments(filter),
   ]);
 
@@ -171,7 +173,8 @@ const getReminderByIdService = async (id) => {
     .populate("doctor", "name specialty phone")
     .populate("branch", "name address phone")
     .populate("appointment", "date startTime endTime type status")
-    .populate("createdBy", "name username email role");
+    .populate("createdBy", "name username email role")
+    .lean();
 
   if (!reminder) {
     throw appError.createError(FAIL, "Reminder not found", 404);

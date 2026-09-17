@@ -5,6 +5,7 @@ const Appointment = require("../models/appointment.model");
 const Invoice = require("../models/invoice.model");
 const Payment = require("../models/payment.model");
 const Expense = require("../models/expense.model");
+const { getCache, setCache } = require("../utils/cache");
 
 //================== HELPER: RESOLVE PERIOD & DATE BOUNDARIES
 
@@ -58,6 +59,10 @@ const getDashboardOverviewService = async (query) => {
     endOfToday,
     branchId,
   } = resolvePeriod(query);
+
+  const cacheKey = `dashboard:overview:${branchId ? String(branchId) : "all"}:${year}:${month}`;
+  const cached = getCache(cacheKey);
+  if (cached) return cached;
 
   const branchFilter = branchId ? { branch: branchId } : {};
 
@@ -175,7 +180,7 @@ const getDashboardOverviewService = async (query) => {
   const expensesThisMonth = Number((expensesAgg[0]?.total || 0).toFixed(2));
   const netProfitThisMonth = Number((revenueThisMonth - expensesThisMonth).toFixed(2));
 
-  return {
+  const result = {
     period: { month, year },
     totalPatients,
     newPatientsThisMonth,
@@ -188,6 +193,9 @@ const getDashboardOverviewService = async (query) => {
     expensesThisMonth,
     netProfitThisMonth,
   };
+
+  setCache(cacheKey, result, 60);
+  return result;
 };
 
 //================== GET DASHBOARD ANALYTICS SERVICE
@@ -201,6 +209,10 @@ const getDashboardAnalyticsService = async (query) => {
     daysInMonth,
     branchId,
   } = resolvePeriod(query);
+
+  const cacheKey = `dashboard:analytics:${branchId ? String(branchId) : "all"}:${year}:${month}`;
+  const cached = getCache(cacheKey);
+  if (cached) return cached;
 
   const branchFilter = branchId ? { branch: branchId } : {};
 
@@ -397,7 +409,9 @@ const getDashboardAnalyticsService = async (query) => {
     ? await Doctor.find({
         _id: { $in: candidateDoctorIds },
         isActive: true,
-      }).select("name")
+      })
+        .select("name")
+        .lean()
     : [];
 
   const doctorPerformance = candidateDoctors
@@ -452,13 +466,16 @@ const getDashboardAnalyticsService = async (query) => {
     });
   }
 
-  return {
+  const result = {
     period: { month, year },
     doctorPerformance,
     topServices,
     revenueByBranch,
     revenueTrend,
   };
+
+  setCache(cacheKey, result, 60);
+  return result;
 };
 
 module.exports = {

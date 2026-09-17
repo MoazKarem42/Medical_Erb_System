@@ -42,6 +42,8 @@ const paymentSchema = new Schema(
 paymentSchema.index({ invoice: 1 });
 paymentSchema.index({ patient: 1 });
 paymentSchema.index({ paymentDate: -1 });
+paymentSchema.index({ patient: 1, paymentDate: -1 });
+paymentSchema.index({ paymentDate: -1, amount: 1 });
 
 const Payment = model("Payment", paymentSchema);
 module.exports = Payment;

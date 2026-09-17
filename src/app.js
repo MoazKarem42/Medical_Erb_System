@@ -3,6 +3,7 @@ const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 
+const compression = require("compression");
 const { ERROR } = require("./utils/http.status");
 const userRouter = require("./routes/user.routes");
 const authRoutes = require("./routes/auth.route");
@@ -23,6 +24,7 @@ const app = express();
 
 app.use(helmet());
 app.use(cors());
+app.use(compression());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan("dev"));
@@ -33,11 +35,14 @@ app.get("/health", (req, res) => res.json({ status: "ok" }));
 
 // cash db
 const mongoose = require("mongoose");
+let cachedConnectDB = null;
 app.use(async (req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
     try {
-      const { connectDB } = require("../server");
-      await connectDB();
+      if (!cachedConnectDB) {
+        cachedConnectDB = require("../server").connectDB;
+      }
+      await cachedConnectDB();
     } catch (err) {
       return res.status(503).json({
         status: 503,

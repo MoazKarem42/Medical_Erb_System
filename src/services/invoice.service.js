@@ -12,42 +12,42 @@ const {
   calculateInvoiceTotals,
   generateInvoiceNumber,
 } = require("../helpers/invoice.helper");
+const { deleteCachePattern } = require("../utils/cache");
 
 //================== CREATE INVOICE SERVICE
 
 const createInvoiceService = async (req) => {
   const data = { ...req.body };
 
-  const patient = await Patient.findById(data.patient);
+  // Parallel validations
+  const [patient, doctor, branch, appointment, service] = await Promise.all([
+    Patient.findById(data.patient).select("_id").lean(),
+    data.doctor
+      ? Doctor.findOne({ _id: data.doctor, isActive: { $ne: false } }).select("_id").lean()
+      : Promise.resolve(true),
+    Branch.findById(data.branch).select("_id").lean(),
+    data.appointment
+      ? Appointment.findById(data.appointment).select("_id").lean()
+      : Promise.resolve(true),
+    Service.findById(data.service).select("price").lean(),
+  ]);
+
   if (!patient) {
     throw appError.createError(FAIL, "Patient not found", 404);
   }
 
-  if (data.doctor) {
-    const doctor = await Doctor.findOne({
-      _id: data.doctor,
-      isActive: { $ne: false },
-    });
-    if (!doctor) {
-      throw appError.createError(FAIL, "Doctor not found or inactive", 404);
-    }
+  if (data.doctor && !doctor) {
+    throw appError.createError(FAIL, "Doctor not found or inactive", 404);
   }
 
-  const branch = await Branch.findOne({
-    _id: data.branch,
-  });
   if (!branch) {
     throw appError.createError(FAIL, "Branch not found", 404);
   }
 
-  if (data.appointment) {
-    const appointment = await Appointment.findById(data.appointment);
-    if (!appointment) {
-      throw appError.createError(FAIL, "Appointment not found", 404);
-    }
+  if (data.appointment && !appointment) {
+    throw appError.createError(FAIL, "Appointment not found", 404);
   }
 
-  const service = await Service.findById(data.service);
   if (!service) {
     throw appError.createError(FAIL, "Service not found", 404);
   }
@@ -70,7 +70,6 @@ const createInvoiceService = async (req) => {
   data.status = data.status || totals.status;
 
   data.invoiceNumber = await generateInvoiceNumber();
-  console.log(data.invoiceNumber , 'invvvvvv')
 
   if (req.user) {
     data.createdBy = req.user._id || req.user.id;
@@ -79,6 +78,7 @@ const createInvoiceService = async (req) => {
   const newInvoice = new Invoice(data);
   await newInvoice.save();
 
+  deleteCachePattern("dashboard:");
   return await getInvoiceByIdService(newInvoice._id);
 };
 
@@ -104,7 +104,7 @@ const getAllInvoicesService = async (query) => {
         .sort({ issueDate: -1, createdAt: -1 })
         .skip(skip)
         .limit(limit),
-    ),
+    ).lean(),
     Invoice.countDocuments(filter),
   ]);
 
@@ -114,7 +114,7 @@ const getAllInvoicesService = async (query) => {
 //================== GET INVOICE BY ID SERVICE
 
 const getInvoiceByIdService = async (id) => {
-  const invoice = await populateInvoice(Invoice.findById(id));
+  const invoice = await populateInvoice(Invoice.findById(id)).lean();
 
   if (!invoice) {
     throw appError.createError(FAIL, "Invoice not found", 404);
@@ -133,44 +133,32 @@ const updateInvoiceService = async (id, req) => {
     throw appError.createError(FAIL, "Invoice not found", 404);
   }
 
-  if (data.patient) {
-    const patient = await Patient.findById(data.patient);
-    if (!patient) {
-      throw appError.createError(FAIL, "Patient not found", 404);
-    }
-  }
+  const [patient, doctor, branch, appointment, service] = await Promise.all([
+    data.patient ? Patient.findById(data.patient).select("_id").lean() : Promise.resolve(true),
+    data.doctor
+      ? Doctor.findOne({ _id: data.doctor, isActive: { $ne: false } }).select("_id").lean()
+      : Promise.resolve(true),
+    data.branch ? Branch.findById(data.branch).select("_id").lean() : Promise.resolve(true),
+    data.appointment
+      ? Appointment.findById(data.appointment).select("_id").lean()
+      : Promise.resolve(true),
+    data.service ? Service.findById(data.service).select("_id").lean() : Promise.resolve(true),
+  ]);
 
-  if (data.doctor) {
-    const doctor = await Doctor.findOne({
-      _id: data.doctor,
-      isActive: { $ne: false },
-    });
-    if (!doctor) {
-      throw appError.createError(FAIL, "Doctor not found or inactive", 404);
-    }
+  if (data.patient && !patient) {
+    throw appError.createError(FAIL, "Patient not found", 404);
   }
-
-  if (data.branch) {
-    const branch = await Branch.findOne({
-      _id: data.branch,
-    });
-    if (!branch) {
-      throw appError.createError(FAIL, "Branch not found", 404);
-    }
+  if (data.doctor && !doctor) {
+    throw appError.createError(FAIL, "Doctor not found or inactive", 404);
   }
-
-  if (data.appointment) {
-    const appointment = await Appointment.findById(data.appointment);
-    if (!appointment) {
-      throw appError.createError(FAIL, "Appointment not found", 404);
-    }
+  if (data.branch && !branch) {
+    throw appError.createError(FAIL, "Branch not found", 404);
   }
-
-  if (data.service) {
-    const service = await Service.findById(data.service);
-    if (!service) {
-      throw appError.createError(FAIL, "Service not found", 404);
-    }
+  if (data.appointment && !appointment) {
+    throw appError.createError(FAIL, "Appointment not found", 404);
+  }
+  if (data.service && !service) {
+    throw appError.createError(FAIL, "Service not found", 404);
   }
 
   const recalculationNeeded =
@@ -210,6 +198,7 @@ const updateInvoiceService = async (id, req) => {
     Invoice.findByIdAndUpdate(id, data, { new: true, runValidators: true }),
   );
 
+  deleteCachePattern("dashboard:");
   return updatedInvoice;
 };
 
@@ -222,6 +211,7 @@ const deleteInvoiceService = async (id) => {
     throw appError.createError(FAIL, "Invoice not found", 404);
   }
 
+  deleteCachePattern("dashboard:");
   return deletedInvoice;
 };
 

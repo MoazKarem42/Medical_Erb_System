@@ -75,7 +75,8 @@ const getAllPrescriptionsService = async (query) => {
       .populate("branch", "name address phone")
       .sort({ prescriptionDate: -1, createdAt: -1 })
       .skip(skip)
-      .limit(limit),
+      .limit(limit)
+      .lean(),
     Prescription.countDocuments(filter),
   ]);
 
@@ -88,7 +89,8 @@ const getPrescriptionByIdService = async (id) => {
   const prescription = await Prescription.findById(id)
     .populate("patient", "name phone email gender dateOfBirth")
     .populate("doctor", "name specialty phone")
-    .populate("branch", "name address phone");
+    .populate("branch", "name address phone")
+    .lean();
 
   if (!prescription) {
     throw appError.createError(FAIL, "Prescription not found", 404);
