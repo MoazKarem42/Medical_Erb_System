@@ -29,7 +29,7 @@ const createUserValidator = [
   body("role")
     .notEmpty()
     .withMessage("Role Is Required")
-    .isIn(ROLES)
+    .isIn(Object.values(ROLES)) 
     .withMessage("Invalid Role"),
   body("branch")
     .optional({ checkFalsy: true })
@@ -55,7 +55,7 @@ const updateUserValidator = [
     .optional({ checkFalsy: true })
     .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
     .withMessage("Invalid phone number"),
-  body("role").optional().isIn(ROLES).withMessage("Invalid Role"),
+  body("role").optional().isIn(Object.values(ROLES)) .withMessage("Invalid Role"),
   body("branch")
     .optional({ checkFalsy: true })
     .isMongoId()
