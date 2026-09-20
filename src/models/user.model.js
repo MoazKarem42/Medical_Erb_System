@@ -5,7 +5,11 @@ const userSchema = new Schema(
     clinicId: {
       type: Schema.Types.ObjectId,
       ref: "Clinic",
-      required: [true, "Clinic Is Required"],
+      default: null,
+      // مش required للـ superadmin
+      required: function () {
+        return this.role !== "superadmin";
+      },
     },
     name: {
       type: String,
@@ -36,7 +40,14 @@ const userSchema = new Schema(
     role: {
       type: String,
       enum: {
-        values: ["admin", "doctor", "receptionist", "accountant", "nurse" , "superadmin"],
+        values: [
+          "admin",
+          "doctor",
+          "receptionist",
+          "accountant",
+          "nurse",
+          "superadmin",
+        ],
         message: "{VALUE} Is Not A Valid Role",
       },
       required: [true, "Role Is Required"],

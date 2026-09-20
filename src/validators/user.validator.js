@@ -1,7 +1,6 @@
 const { body, param } = require("express-validator");
 const ROLES = require("../utils/roles");
 
-
 //================== CREATE USER VALIDATOR
 
 const createUserValidator = [
@@ -29,14 +28,16 @@ const createUserValidator = [
   body("role")
     .notEmpty()
     .withMessage("Role Is Required")
-    .isIn(Object.values(ROLES)) 
+    .isIn(Object.values(ROLES))
     .withMessage("Invalid Role"),
   body("branch")
     .optional({ checkFalsy: true })
     .isMongoId()
     .withMessage("Invalid Branch Id"),
   body("clinicId")
-    .optional({ checkFalsy: true })
+    .if((value, { req }) => req.user?.role !== "superadmin")
+    .notEmpty()
+    .withMessage("Clinic Id Is Required")
     .isMongoId()
     .withMessage("Invalid Clinic Id"),
 ];
@@ -59,7 +60,10 @@ const updateUserValidator = [
     .optional({ checkFalsy: true })
     .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
     .withMessage("Invalid phone number"),
-  body("role").optional().isIn(Object.values(ROLES)).withMessage("Invalid Role"),
+  body("role")
+    .optional()
+    .isIn(Object.values(ROLES))
+    .withMessage("Invalid Role"),
   body("branch")
     .optional({ checkFalsy: true })
     .isMongoId()
