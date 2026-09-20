@@ -50,7 +50,7 @@ const createPrescriptionService = async (data) => {
 
 const getAllPrescriptionsService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.patient) filter.patient = query.patient;
   if (query.doctor) filter.doctor = query.doctor;
@@ -85,8 +85,8 @@ const getAllPrescriptionsService = async (query) => {
 
 //================== GET PRESCRIPTION BY ID SERVICE
 
-const getPrescriptionByIdService = async (id) => {
-  const prescription = await Prescription.findById(id)
+const getPrescriptionByIdService = async (id, clinicId) => {
+  const prescription = await Prescription.findOne({ _id: id, clinicId })
     .populate("patient", "name phone email gender dateOfBirth")
     .populate("doctor", "name specialty phone")
     .populate("branch", "name address phone")
@@ -101,8 +101,8 @@ const getPrescriptionByIdService = async (id) => {
 
 //================== UPDATE PRESCRIPTION SERVICE
 
-const updatePrescriptionService = async (id, data) => {
-  const existingPrescription = await Prescription.findById(id);
+const updatePrescriptionService = async (id, clinicId, data) => {
+  const existingPrescription = await Prescription.findOne({ _id: id, clinicId });
   if (!existingPrescription) {
     throw appError.createError(FAIL, "Prescription not found", 404);
   }
@@ -128,8 +128,8 @@ const updatePrescriptionService = async (id, data) => {
     }
   }
 
-  const updatedPrescription = await Prescription.findByIdAndUpdate(
-    id,
+  const updatedPrescription = await Prescription.findOneAndUpdate(
+    { _id: id, clinicId },
     data,
     {
       new: true,
@@ -145,8 +145,8 @@ const updatePrescriptionService = async (id, data) => {
 
 //================== DELETE PRESCRIPTION SERVICE (Hard Delete)
 
-const deletePrescriptionService = async (id) => {
-  const deletedPrescription = await Prescription.findByIdAndDelete(id);
+const deletePrescriptionService = async (id, clinicId) => {
+  const deletedPrescription = await Prescription.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedPrescription) {
     throw appError.createError(FAIL, "Prescription not found", 404);
@@ -157,8 +157,8 @@ const deletePrescriptionService = async (id) => {
 
 //================== SEND PRESCRIPTION VIA WHATSAPP SERVICE
 
-const sendPrescriptionWhatsAppService = async (id, customPhone) => {
-  const prescription = await Prescription.findById(id)
+const sendPrescriptionWhatsAppService = async (id, clinicId, customPhone) => {
+  const prescription = await Prescription.findOne({ _id: id, clinicId })
     .populate("patient", "name phone email gender dateOfBirth")
     .populate("doctor", "name specialty phone")
     .populate("branch", "name address phone");
@@ -205,4 +205,3 @@ module.exports = {
   deletePrescriptionService,
   sendPrescriptionWhatsAppService,
 };
-

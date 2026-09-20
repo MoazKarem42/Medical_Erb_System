@@ -19,6 +19,10 @@ const populateExpense = (query) =>
 const buildExpenseFilter = (query) => {
   const filter = {};
 
+  if (query.clinicId) {
+    filter.clinicId = query.clinicId;
+  }
+
   if (query.branch) {
     filter.branch = query.branch;
   }

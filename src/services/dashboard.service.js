@@ -34,6 +34,7 @@ const resolvePeriod = (query) => {
   );
 
   const branchId = query.branch ? new mongoose.Types.ObjectId(query.branch) : null;
+  const clinicId = query.clinicId ? new mongoose.Types.ObjectId(query.clinicId) : null;
 
   return {
     month,
@@ -44,6 +45,7 @@ const resolvePeriod = (query) => {
     startOfToday,
     endOfToday,
     branchId,
+    clinicId,
   };
 };
 
@@ -58,13 +60,16 @@ const getDashboardOverviewService = async (query) => {
     startOfToday,
     endOfToday,
     branchId,
+    clinicId,
   } = resolvePeriod(query);
 
-  const cacheKey = `dashboard:overview:${branchId ? String(branchId) : "all"}:${year}:${month}`;
+  const cacheKey = `dashboard:overview:${clinicId}:${branchId ? String(branchId) : "all"}:${year}:${month}`;
   const cached = getCache(cacheKey);
   if (cached) return cached;
 
+  const clinicFilter = clinicId ? { clinicId } : {};
   const branchFilter = branchId ? { branch: branchId } : {};
+  const baseFilter = { ...clinicFilter, ...branchFilter };
 
   const [
     totalPatients,
@@ -77,47 +82,48 @@ const getDashboardOverviewService = async (query) => {
     outstandingAgg,
     expensesAgg,
   ] = await Promise.all([
-    // 1. Total patients count (scoped to branch if provided)
-    Patient.countDocuments(branchFilter),
+    // 1. Total patients count (scoped to clinic and branch if provided)
+    Patient.countDocuments(baseFilter),
 
     // 2. New patients registered this month
     Patient.countDocuments({
       createdAt: { $gte: startOfMonth, $lte: endOfMonth },
-      ...branchFilter,
+      ...baseFilter,
     }),
 
     // 3. Appointments scheduled for today
     Appointment.countDocuments({
       date: { $gte: startOfToday, $lte: endOfToday },
-      ...branchFilter,
+      ...baseFilter,
     }),
 
     // 4. Completed appointments this month
     Appointment.countDocuments({
       status: "completed",
       date: { $gte: startOfMonth, $lte: endOfMonth },
-      ...branchFilter,
+      ...baseFilter,
     }),
 
     // 5. Cancelled appointments this month
     Appointment.countDocuments({
       status: "cancelled",
       date: { $gte: startOfMonth, $lte: endOfMonth },
-      ...branchFilter,
+      ...baseFilter,
     }),
 
     // 6. No-show appointments this month
     Appointment.countDocuments({
       status: "no_show",
       date: { $gte: startOfMonth, $lte: endOfMonth },
-      ...branchFilter,
+      ...baseFilter,
     }),
 
-    // 7. Revenue collected this month (via payments, joined through invoice for branch filtering)
+    // 7. Revenue collected this month
     Payment.aggregate([
       {
         $match: {
           paymentDate: { $gte: startOfMonth, $lte: endOfMonth },
+          ...clinicFilter,
         },
       },
       ...(branchId
@@ -147,7 +153,7 @@ const getDashboardOverviewService = async (query) => {
       {
         $match: {
           status: { $in: ["unpaid", "partially_paid"] },
-          ...branchFilter,
+          ...baseFilter,
         },
       },
       {
@@ -163,7 +169,7 @@ const getDashboardOverviewService = async (query) => {
       {
         $match: {
           date: { $gte: startOfMonth, $lte: endOfMonth },
-          ...branchFilter,
+          ...baseFilter,
         },
       },
       {
@@ -208,13 +214,16 @@ const getDashboardAnalyticsService = async (query) => {
     endOfMonth,
     daysInMonth,
     branchId,
+    clinicId,
   } = resolvePeriod(query);
 
-  const cacheKey = `dashboard:analytics:${branchId ? String(branchId) : "all"}:${year}:${month}`;
+  const cacheKey = `dashboard:analytics:${clinicId}:${branchId ? String(branchId) : "all"}:${year}:${month}`;
   const cached = getCache(cacheKey);
   if (cached) return cached;
 
+  const clinicFilter = clinicId ? { clinicId } : {};
   const branchFilter = branchId ? { branch: branchId } : {};
+  const baseFilter = { ...clinicFilter, ...branchFilter };
 
   const [
     doctorRevenueAgg,
@@ -229,6 +238,7 @@ const getDashboardAnalyticsService = async (query) => {
       {
         $match: {
           paymentDate: { $gte: startOfMonth, $lte: endOfMonth },
+          ...clinicFilter,
         },
       },
       {
@@ -260,7 +270,7 @@ const getDashboardAnalyticsService = async (query) => {
         $match: {
           status: "completed",
           date: { $gte: startOfMonth, $lte: endOfMonth },
-          ...branchFilter,
+          ...baseFilter,
         },
       },
       {
@@ -274,7 +284,7 @@ const getDashboardAnalyticsService = async (query) => {
     // 3. Active doctors with any appointment scheduled this month
     Appointment.distinct("doctor", {
       date: { $gte: startOfMonth, $lte: endOfMonth },
-      ...branchFilter,
+      ...baseFilter,
     }),
 
     // 4. Top services by billed revenue this month
@@ -282,7 +292,7 @@ const getDashboardAnalyticsService = async (query) => {
       {
         $match: {
           issueDate: { $gte: startOfMonth, $lte: endOfMonth },
-          ...branchFilter,
+          ...baseFilter,
         },
       },
       {
@@ -315,6 +325,7 @@ const getDashboardAnalyticsService = async (query) => {
       {
         $match: {
           paymentDate: { $gte: startOfMonth, $lte: endOfMonth },
+          ...clinicFilter,
         },
       },
       {
@@ -355,6 +366,7 @@ const getDashboardAnalyticsService = async (query) => {
       {
         $match: {
           paymentDate: { $gte: startOfMonth, $lte: endOfMonth },
+          ...clinicFilter,
         },
       },
       ...(branchId

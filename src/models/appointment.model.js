@@ -2,6 +2,11 @@ const { Schema, model } = require("mongoose");
 
 const appointmentSchema = new Schema(
   {
+    clinicId: {
+      type: Schema.Types.ObjectId,
+      ref: "Clinic",
+      required: [true, "Clinic Is Required"],
+    },
     patient: {
       type: Schema.Types.ObjectId,
       ref: "Patient",
@@ -89,18 +94,18 @@ const appointmentSchema = new Schema(
   { timestamps: true },
 );
 
-appointmentSchema.index({ date: 1 });
-appointmentSchema.index({ doctor: 1 });
-appointmentSchema.index({ patient: 1 });
-appointmentSchema.index({ branch: 1 });
-appointmentSchema.index({ status: 1 });
+appointmentSchema.index({ clinicId: 1, date: 1 });
+appointmentSchema.index({ clinicId: 1, doctor: 1 });
+appointmentSchema.index({ clinicId: 1, patient: 1 });
+appointmentSchema.index({ clinicId: 1, branch: 1 });
+appointmentSchema.index({ clinicId: 1, status: 1 });
 
-appointmentSchema.index({ date: 1, startTime: 1 });
-appointmentSchema.index({ doctor: 1, date: 1, startTime: 1 }); 
-appointmentSchema.index({ patient: 1, date: 1 }); 
-appointmentSchema.index({ branch: 1, date: 1, startTime: 1 });
-appointmentSchema.index({ status: 1, date: 1 });
-appointmentSchema.index({ branch: 1, status: 1, date: 1 });
+appointmentSchema.index({ clinicId: 1, date: 1, startTime: 1 });
+appointmentSchema.index({ clinicId: 1, doctor: 1, date: 1, startTime: 1 });
+appointmentSchema.index({ clinicId: 1, patient: 1, date: 1 });
+appointmentSchema.index({ clinicId: 1, branch: 1, date: 1, startTime: 1 });
+appointmentSchema.index({ clinicId: 1, status: 1, date: 1 });
+appointmentSchema.index({ clinicId: 1, branch: 1, status: 1, date: 1 });
 
 const Appointment = model("Appointment", appointmentSchema);
 module.exports = Appointment;

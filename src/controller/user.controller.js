@@ -11,11 +11,13 @@ const {
 } = require("../services/user.service");
 const { SUCCESS } = require("../utils/http.status");
 
-
 //================== CREATE USER CONTROLLER
 
 const createUserController = asyncErrorWrapper(async (req, res) => {
-  const user = await createUserService(req.body);
+  const user = await createUserService({
+    ...req.body,
+    clinicId: req.clinicId,
+  });
 
   return res.status(201).json({
     status: SUCCESS,
@@ -26,7 +28,10 @@ const createUserController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL USERS CONTROLLER
 
 const getAllUsersController = asyncErrorWrapper(async (req, res) => {
-  const { users, meta } = await getAllUsersService(req.query);
+  const { users, meta } = await getAllUsersService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -38,7 +43,7 @@ const getAllUsersController = asyncErrorWrapper(async (req, res) => {
 //================== GET USER BY ID CONTROLLER
 
 const getUserByIdController = asyncErrorWrapper(async (req, res) => {
-  const user = await getUserByIdService(req.params.id);
+  const user = await getUserByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -49,7 +54,7 @@ const getUserByIdController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE USER CONTROLLER
 
 const updateUserController = asyncErrorWrapper(async (req, res) => {
-  const user = await updateUserService(req.params.id, req.body);
+  const user = await updateUserService(req.params.id, req.clinicId, req.body);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -60,7 +65,7 @@ const updateUserController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE USER CONTROLLER (Hard Delete)
 
 const deleteUserController = asyncErrorWrapper(async (req, res) => {
-  await deleteUserService(req.params.id);
+  await deleteUserService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -71,7 +76,7 @@ const deleteUserController = asyncErrorWrapper(async (req, res) => {
 //================== DEACTIVATE USER CONTROLLER
 
 const deactivateUserController = asyncErrorWrapper(async (req, res) => {
-  const user = await deactivateUserService(req.params.id);
+  const user = await deactivateUserService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -83,7 +88,7 @@ const deactivateUserController = asyncErrorWrapper(async (req, res) => {
 //================== REACTIVATE USER CONTROLLER
 
 const reactivateUserController = asyncErrorWrapper(async (req, res) => {
-  const user = await reactivateUserService(req.params.id);
+  const user = await reactivateUserService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -96,7 +101,7 @@ const reactivateUserController = asyncErrorWrapper(async (req, res) => {
 
 const changeUserPasswordController = asyncErrorWrapper(async (req, res) => {
   const password = req.body.password || req.body.newPassword;
-  await changeUserPasswordService(req.params.id, password);
+  await changeUserPasswordService(req.params.id, req.clinicId, password);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -114,4 +119,3 @@ module.exports = {
   reactivateUserController,
   changeUserPasswordController,
 };
-

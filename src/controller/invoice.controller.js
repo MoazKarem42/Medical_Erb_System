@@ -22,7 +22,10 @@ const createInvoiceController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL INVOICES CONTROLLER
 
 const getAllInvoicesController = asyncErrorWrapper(async (req, res) => {
-  const { invoices, meta } = await getAllInvoicesService(req.query);
+  const { invoices, meta } = await getAllInvoicesService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -34,7 +37,7 @@ const getAllInvoicesController = asyncErrorWrapper(async (req, res) => {
 //================== GET INVOICE BY ID CONTROLLER
 
 const getInvoiceByIdController = asyncErrorWrapper(async (req, res) => {
-  const invoice = await getInvoiceByIdService(req.params.id);
+  const invoice = await getInvoiceByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -56,7 +59,7 @@ const updateInvoiceController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE INVOICE CONTROLLER (Hard Delete)
 
 const deleteInvoiceController = asyncErrorWrapper(async (req, res) => {
-  const invoice = await deleteInvoiceService(req.params.id);
+  const invoice = await deleteInvoiceService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

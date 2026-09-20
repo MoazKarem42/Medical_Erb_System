@@ -51,6 +51,7 @@ const createDoctorService = async (data) => {
     const hashedPassword = await bcrypt.hash(data.password, SALT_ROUNDS);
 
     const newUser = new User({
+      clinicId: data.clinicId,
       name: data.name,
       email: data.email.toLowerCase(),
       phone: data.phone || "",
@@ -84,7 +85,7 @@ const createDoctorService = async (data) => {
 
 const getAllDoctorsService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (typeof query.isActive !== "undefined") {
     filter.isActive = query.isActive === "true" || query.isActive === true;
@@ -121,8 +122,8 @@ const getAllDoctorsService = async (query) => {
 
 //================== GET DOCTOR BY ID SERVICE
 
-const getDoctorByIdService = async (id) => {
-  const doctor = await Doctor.findOne({ _id: id, isActive: true })
+const getDoctorByIdService = async (id, clinicId) => {
+  const doctor = await Doctor.findOne({ _id: id, clinicId, isActive: true })
     .populate("branch", "name")
     .populate("user", "name email role")
     .lean();
@@ -136,7 +137,7 @@ const getDoctorByIdService = async (id) => {
 
 //================== UPDATE DOCTOR SERVICE
 
-const updateDoctorService = async (id, data) => {
+const updateDoctorService = async (id, clinicId, data) => {
   if (data.branch) {
     const branchExists = await Branch.findById(data.branch);
     if (!branchExists) {
@@ -173,7 +174,7 @@ const updateDoctorService = async (id, data) => {
   }
 
   const updatedDoctor = await Doctor.findOneAndUpdate(
-    { _id: id, isActive: true },
+    { _id: id, clinicId, isActive: true },
     data,
     {
       new: true,
@@ -192,9 +193,9 @@ const updateDoctorService = async (id, data) => {
 
 //================== DELETE DOCTOR SERVICE (Soft Delete)
 
-const deleteDoctorService = async (id) => {
+const deleteDoctorService = async (id, clinicId) => {
   const deletedDoctor = await Doctor.findOneAndUpdate(
-    { _id: id, isActive: true },
+    { _id: id, clinicId, isActive: true },
     { isActive: false },
     { new: true },
   );

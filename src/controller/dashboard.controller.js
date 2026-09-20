@@ -8,7 +8,10 @@ const { SUCCESS } = require("../utils/http.status");
 //================== GET DASHBOARD OVERVIEW CONTROLLER
 
 const getDashboardOverviewController = asyncErrorWrapper(async (req, res) => {
-  const overview = await getDashboardOverviewService(req.query);
+  const overview = await getDashboardOverviewService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -19,7 +22,10 @@ const getDashboardOverviewController = asyncErrorWrapper(async (req, res) => {
 //================== GET DASHBOARD ANALYTICS CONTROLLER
 
 const getDashboardAnalyticsController = asyncErrorWrapper(async (req, res) => {
-  const analytics = await getDashboardAnalyticsService(req.query);
+  const analytics = await getDashboardAnalyticsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,

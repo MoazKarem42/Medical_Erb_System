@@ -10,6 +10,7 @@ const { getPagination, buildMeta } = require("../helpers/pagination");
 //================== CREATE USER SERVICE
 
 const createUserService = async ({
+  clinicId,
   name,
   email,
   phone,
@@ -26,6 +27,7 @@ const createUserService = async ({
   const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
 
   const newUser = new User({
+    clinicId,
     name,
     email: email.toLowerCase(),
     phone,
@@ -43,7 +45,7 @@ const createUserService = async ({
 
 const getAllUsersService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.role) filter.role = query.role;
   if (query.branch) filter.branch = query.branch;
@@ -67,8 +69,8 @@ const getAllUsersService = async (query) => {
 
 //================== GET USER BY ID SERVICE
 
-const getUserByIdService = async (id) => {
-  const user = await User.findById(id);
+const getUserByIdService = async (id, clinicId) => {
+  const user = await User.findOne({ _id: id, clinicId });
 
   if (!user) {
     throw appError.createError(FAIL, "User not found", 404);
@@ -79,15 +81,19 @@ const getUserByIdService = async (id) => {
 
 //================== UPDATE USER SERVICE
 
-const updateUserService = async (id, data) => {
+const updateUserService = async (id, clinicId, data) => {
   if (data.email) data.email = data.email.toLowerCase();
 
   delete data.password;
 
-  const updatedUser = await User.findByIdAndUpdate(id, data, {
-    new: true,
-    runValidators: true,
-  });
+  const updatedUser = await User.findOneAndUpdate(
+    { _id: id, clinicId },
+    data,
+    {
+      new: true,
+      runValidators: true,
+    },
+  );
 
   if (!updatedUser) {
     throw appError.createError(FAIL, "User not found", 404);
@@ -98,8 +104,8 @@ const updateUserService = async (id, data) => {
 
 //================== DELETE USER SERVICE (Hard Delete)
 
-const deleteUserService = async (id) => {
-  const deletedUser = await User.findByIdAndDelete(id);
+const deleteUserService = async (id, clinicId) => {
+  const deletedUser = await User.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedUser) {
     throw appError.createError(FAIL, "User not found", 404);
@@ -110,9 +116,9 @@ const deleteUserService = async (id) => {
 
 //================== DEACTIVATE USER SERVICE
 
-const deactivateUserService = async (id) => {
-  const user = await User.findByIdAndUpdate(
-    id,
+const deactivateUserService = async (id, clinicId) => {
+  const user = await User.findOneAndUpdate(
+    { _id: id, clinicId },
     { isActive: false },
     { new: true },
   );
@@ -126,9 +132,9 @@ const deactivateUserService = async (id) => {
 
 //================== REACTIVATE USER SERVICE
 
-const reactivateUserService = async (id) => {
-  const user = await User.findByIdAndUpdate(
-    id,
+const reactivateUserService = async (id, clinicId) => {
+  const user = await User.findOneAndUpdate(
+    { _id: id, clinicId },
     { isActive: true },
     { new: true },
   );
@@ -142,8 +148,8 @@ const reactivateUserService = async (id) => {
 
 //================== CHANGE USER PASSWORD SERVICE
 
-const changeUserPasswordService = async (id, password) => {
-  const user = await User.findById(id);
+const changeUserPasswordService = async (id, clinicId, password) => {
+  const user = await User.findOne({ _id: id, clinicId });
 
   if (!user) {
     throw appError.createError(FAIL, "User not found", 404);
@@ -168,4 +174,3 @@ module.exports = {
   reactivateUserService,
   changeUserPasswordService,
 };
-

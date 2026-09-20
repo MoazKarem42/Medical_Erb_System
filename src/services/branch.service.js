@@ -8,7 +8,7 @@ const { getPagination, buildMeta } = require("../helpers/pagination");
 
 const createBranchService = async (data) => {
   // Check if clinic exists and is active
-  const clinicExists = await Clinic.findOne({ _id: data.clinic, isActive: true });
+  const clinicExists = await Clinic.findOne({ _id: data.clinicId, isActive: true });
   if (!clinicExists) {
     throw appError.createError(FAIL, "Clinic not found", 404);
   }
@@ -16,7 +16,7 @@ const createBranchService = async (data) => {
   // Check duplicate branch name within the same clinic
   if (data.name) {
     const existingBranchName = await Branch.findOne({
-      clinic: data.clinic,
+      clinicId: data.clinicId,
       name: { $regex: new RegExp(`^${data.name.trim()}$`, "i") },
     });
     if (existingBranchName) {
@@ -41,7 +41,7 @@ const createBranchService = async (data) => {
   await newBranch.save();
 
   await newBranch.populate({
-    path: "clinic",
+    path: "clinicId",
     select: "name phone email",
   });
 
@@ -52,11 +52,7 @@ const createBranchService = async (data) => {
 
 const getAllBranchesService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
-
-  if (query.clinic) {
-    filter.clinic = query.clinic;
-  }
+  const filter = { clinicId: query.clinicId };
 
   if (query.search) {
     filter.name = { $regex: query.search, $options: "i" };
@@ -64,7 +60,7 @@ const getAllBranchesService = async (query) => {
 
   const [branches, total] = await Promise.all([
     Branch.find(filter)
-      .populate("clinic", "name phone email")
+      .populate("clinicId", "name phone email")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit),
@@ -76,9 +72,9 @@ const getAllBranchesService = async (query) => {
 
 //================== GET BRANCH BY ID SERVICE
 
-const getBranchByIdService = async (id) => {
-  const branch = await Branch.findById(id).populate(
-    "clinic",
+const getBranchByIdService = async (id, clinicId) => {
+  const branch = await Branch.findOne({ _id: id, clinicId }).populate(
+    "clinicId",
     "name phone email",
   );
 
@@ -91,24 +87,15 @@ const getBranchByIdService = async (id) => {
 
 //================== UPDATE BRANCH SERVICE
 
-const updateBranchService = async (id, data) => {
-  const branch = await Branch.findById(id);
+const updateBranchService = async (id, clinicId, data) => {
+  const branch = await Branch.findOne({ _id: id, clinicId });
   if (!branch) {
     throw appError.createError(FAIL, "Branch not found", 404);
   }
 
-  const targetClinicId = data.clinic || branch.clinic;
-
-  if (data.clinic) {
-    const clinicExists = await Clinic.findOne({ _id: data.clinic, isActive: true });
-    if (!clinicExists) {
-      throw appError.createError(FAIL, "Clinic not found", 404);
-    }
-  }
-
   if (data.name) {
     const existingBranchName = await Branch.findOne({
-      clinic: targetClinicId,
+      clinicId,
       name: { $regex: new RegExp(`^${data.name.trim()}$`, "i") },
       _id: { $ne: id },
     });
@@ -133,22 +120,25 @@ const updateBranchService = async (id, data) => {
     }
   }
 
-  const updatedBranch = await Branch.findByIdAndUpdate(
-    id,
+  // Prevent changing clinicId
+  delete data.clinicId;
+
+  const updatedBranch = await Branch.findOneAndUpdate(
+    { _id: id, clinicId },
     data,
     {
       new: true,
       runValidators: true,
     },
-  ).populate("clinic", "name phone email");
+  ).populate("clinicId", "name phone email");
 
   return updatedBranch;
 };
 
 //================== DELETE BRANCH SERVICE (Hard Delete)
 
-const deleteBranchService = async (id) => {
-  const deletedBranch = await Branch.findByIdAndDelete(id);
+const deleteBranchService = async (id, clinicId) => {
+  const deletedBranch = await Branch.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedBranch) {
     throw appError.createError(FAIL, "Branch not found", 404);

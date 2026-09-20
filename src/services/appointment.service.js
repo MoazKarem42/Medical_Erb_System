@@ -85,7 +85,7 @@ const createAppointmentService = async (req) => {
 
 const getAllAppointmentsService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.doctor) filter.doctor = query.doctor;
   if (query.patient) filter.patient = query.patient;
@@ -102,6 +102,7 @@ const getAllAppointmentsService = async (query) => {
   if (query.doctorName && !query.doctor) {
     const safeDoctorName = query.doctorName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const matchingDoctors = await Doctor.find({
+      clinicId: query.clinicId,
       name: { $regex: safeDoctorName, $options: "i" },
     }).select("_id").lean();
     filter.doctor = { $in: matchingDoctors.map((d) => d._id) };
@@ -111,6 +112,7 @@ const getAllAppointmentsService = async (query) => {
   if (query.patientName && !query.patient) {
     const safePatientName = query.patientName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const matchingPatients = await Patient.find({
+      clinicId: query.clinicId,
       name: { $regex: safePatientName, $options: "i" },
     }).select("_id").lean();
     filter.patient = { $in: matchingPatients.map((p) => p._id) };
@@ -121,9 +123,11 @@ const getAllAppointmentsService = async (query) => {
     const safeSearch = query.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const [matchingPatients, matchingDoctors] = await Promise.all([
       Patient.find({
+        clinicId: query.clinicId,
         name: { $regex: safeSearch, $options: "i" },
       }).select("_id").lean(),
       Doctor.find({
+        clinicId: query.clinicId,
         name: { $regex: safeSearch, $options: "i" },
       }).select("_id").lean(),
     ]);
@@ -164,8 +168,8 @@ const getAllAppointmentsService = async (query) => {
 
 //================== GET APPOINTMENT BY ID SERVICE
 
-const getAppointmentByIdService = async (id) => {
-  const appointment = await Appointment.findById(id)
+const getAppointmentByIdService = async (id, clinicId) => {
+  const appointment = await Appointment.findOne({ _id: id, clinicId })
     .populate("patient", "name phone email gender")
     .populate("doctor", "name specialty phone consultationFee")
     .populate("branch", "name address phone")
@@ -184,8 +188,9 @@ const getAppointmentByIdService = async (id) => {
 
 const updateAppointmentService = async (id, req) => {
   const data = { ...req.body };
+  const clinicId = req.clinicId;
 
-  const existingAppointment = await Appointment.findById(id);
+  const existingAppointment = await Appointment.findOne({ _id: id, clinicId });
   if (!existingAppointment) {
     throw appError.createError(FAIL, "Appointment not found", 404);
   }
@@ -247,8 +252,8 @@ const updateAppointmentService = async (id, req) => {
     });
   }
 
-  const updatedAppointment = await Appointment.findByIdAndUpdate(
-    id,
+  const updatedAppointment = await Appointment.findOneAndUpdate(
+    { _id: id, clinicId },
     data,
     {
       new: true,
@@ -267,9 +272,9 @@ const updateAppointmentService = async (id, req) => {
 
 //================== DELETE APPOINTMENT SERVICE (Soft Cancel)
 
-const deleteAppointmentService = async (id) => {
-  const cancelledAppointment = await Appointment.findByIdAndUpdate(
-    id,
+const deleteAppointmentService = async (id, clinicId) => {
+  const cancelledAppointment = await Appointment.findOneAndUpdate(
+    { _id: id, clinicId },
     { status: "cancelled" },
     { new: true },
   )

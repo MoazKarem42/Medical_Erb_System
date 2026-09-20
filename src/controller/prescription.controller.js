@@ -9,11 +9,13 @@ const {
 } = require("../services/prescription.service");
 const { SUCCESS } = require("../utils/http.status");
 
-
 //================== CREATE PRESCRIPTION CONTROLLER
 
 const createPrescriptionController = asyncErrorWrapper(async (req, res) => {
-  const prescription = await createPrescriptionService(req.body);
+  const prescription = await createPrescriptionService({
+    ...req.body,
+    clinicId: req.clinicId,
+  });
 
   return res.status(201).json({
     status: SUCCESS,
@@ -24,7 +26,10 @@ const createPrescriptionController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL PRESCRIPTIONS CONTROLLER
 
 const getAllPrescriptionsController = asyncErrorWrapper(async (req, res) => {
-  const { prescriptions, meta } = await getAllPrescriptionsService(req.query);
+  const { prescriptions, meta } = await getAllPrescriptionsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -36,7 +41,10 @@ const getAllPrescriptionsController = asyncErrorWrapper(async (req, res) => {
 //================== GET PRESCRIPTION BY ID CONTROLLER
 
 const getPrescriptionByIdController = asyncErrorWrapper(async (req, res) => {
-  const prescription = await getPrescriptionByIdService(req.params.id);
+  const prescription = await getPrescriptionByIdService(
+    req.params.id,
+    req.clinicId,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -47,7 +55,11 @@ const getPrescriptionByIdController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE PRESCRIPTION CONTROLLER
 
 const updatePrescriptionController = asyncErrorWrapper(async (req, res) => {
-  const prescription = await updatePrescriptionService(req.params.id, req.body);
+  const prescription = await updatePrescriptionService(
+    req.params.id,
+    req.clinicId,
+    req.body,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -58,7 +70,7 @@ const updatePrescriptionController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE PRESCRIPTION CONTROLLER (Hard Delete)
 
 const deletePrescriptionController = asyncErrorWrapper(async (req, res) => {
-  await deletePrescriptionService(req.params.id);
+  await deletePrescriptionService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -71,7 +83,8 @@ const deletePrescriptionController = asyncErrorWrapper(async (req, res) => {
 const sendPrescriptionWhatsAppController = asyncErrorWrapper(async (req, res) => {
   const result = await sendPrescriptionWhatsAppService(
     req.params.id,
-    req.body.phone
+    req.clinicId,
+    req.body.phone,
   );
 
   return res.status(200).json({
@@ -89,4 +102,3 @@ module.exports = {
   deletePrescriptionController,
   sendPrescriptionWhatsAppController,
 };
-

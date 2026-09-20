@@ -35,6 +35,7 @@ const createMedicalRecordService = async (req) => {
 const getAllMedicalRecordsService = async (query) => {
   const { page, limit, skip } = getPagination(query);
   const filter = buildMedicalRecordFilter(query);
+  filter.clinicId = query.clinicId;
 
   const [records, total] = await Promise.all([
     populateMedicalRecord(
@@ -51,9 +52,9 @@ const getAllMedicalRecordsService = async (query) => {
 
 //================== GET MEDICAL RECORD BY ID SERVICE
 
-const getMedicalRecordByIdService = async (id) => {
+const getMedicalRecordByIdService = async (id, clinicId) => {
   const record = await populateMedicalRecord(
-    MedicalRecord.findOne({ _id: id, isDeleted: false })
+    MedicalRecord.findOne({ _id: id, clinicId, isDeleted: false })
   ).lean();
 
   if (!record) {
@@ -66,7 +67,8 @@ const getMedicalRecordByIdService = async (id) => {
 //================== UPDATE MEDICAL RECORD SERVICE
 
 const updateMedicalRecordService = async (id, req) => {
-  const existingRecord = await MedicalRecord.findOne({ _id: id, isDeleted: false });
+  const clinicId = req.clinicId;
+  const existingRecord = await MedicalRecord.findOne({ _id: id, clinicId, isDeleted: false });
 
   if (!existingRecord) {
     throw appError.createError(FAIL, "Medical record not found", 404);
@@ -85,7 +87,7 @@ const updateMedicalRecordService = async (id, req) => {
   delete data.deletedAt;
 
   const updatedRecord = await populateMedicalRecord(
-    MedicalRecord.findByIdAndUpdate(id, data, {
+    MedicalRecord.findOneAndUpdate({ _id: id, clinicId }, data, {
       new: true,
       runValidators: true,
     })
@@ -96,9 +98,9 @@ const updateMedicalRecordService = async (id, req) => {
 
 //================== DELETE MEDICAL RECORD SERVICE (Soft Delete)
 
-const deleteMedicalRecordService = async (id) => {
+const deleteMedicalRecordService = async (id, clinicId) => {
   const deletedRecord = await MedicalRecord.findOneAndUpdate(
-    { _id: id, isDeleted: false },
+    { _id: id, clinicId, isDeleted: false },
     {
       isDeleted: true,
       deletedAt: new Date(),
@@ -115,10 +117,10 @@ const deleteMedicalRecordService = async (id) => {
 
 //================== RESTORE MEDICAL RECORD SERVICE
 
-const restoreMedicalRecordService = async (id) => {
+const restoreMedicalRecordService = async (id, clinicId) => {
   const restoredRecord = await populateMedicalRecord(
     MedicalRecord.findOneAndUpdate(
-      { _id: id, isDeleted: true },
+      { _id: id, clinicId, isDeleted: true },
       {
         isDeleted: false,
         deletedAt: null,
@@ -139,8 +141,8 @@ const restoreMedicalRecordService = async (id) => {
 
 //================== DELETE ATTACHMENT SERVICE
 
-const deleteAttachmentService = async (id, attachmentId) => {
-  const record = await MedicalRecord.findOne({ _id: id, isDeleted: false });
+const deleteAttachmentService = async (id, clinicId, attachmentId) => {
+  const record = await MedicalRecord.findOne({ _id: id, clinicId, isDeleted: false });
 
   if (!record) {
     throw appError.createError(FAIL, "Medical record not found", 404);

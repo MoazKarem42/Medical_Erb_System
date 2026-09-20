@@ -11,7 +11,10 @@ const { SUCCESS } = require("../utils/http.status");
 //================== CREATE BRANCH CONTROLLER
 
 const createBranchController = asyncErrorWrapper(async (req, res) => {
-  const branch = await createBranchService(req.body);
+  const branch = await createBranchService({
+    ...req.body,
+    clinicId: req.clinicId,
+  });
 
   return res.status(201).json({
     status: SUCCESS,
@@ -22,7 +25,10 @@ const createBranchController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL BRANCHES CONTROLLER
 
 const getAllBranchesController = asyncErrorWrapper(async (req, res) => {
-  const { branches, meta } = await getAllBranchesService(req.query);
+  const { branches, meta } = await getAllBranchesService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -34,7 +40,7 @@ const getAllBranchesController = asyncErrorWrapper(async (req, res) => {
 //================== GET BRANCH BY ID CONTROLLER
 
 const getBranchByIdController = asyncErrorWrapper(async (req, res) => {
-  const branch = await getBranchByIdService(req.params.id);
+  const branch = await getBranchByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -45,7 +51,11 @@ const getBranchByIdController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE BRANCH CONTROLLER
 
 const updateBranchController = asyncErrorWrapper(async (req, res) => {
-  const branch = await updateBranchService(req.params.id, req.body);
+  const branch = await updateBranchService(
+    req.params.id,
+    req.clinicId,
+    req.body,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -56,7 +66,7 @@ const updateBranchController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE BRANCH CONTROLLER (Hard Delete)
 
 const deleteBranchController = asyncErrorWrapper(async (req, res) => {
-  await deleteBranchService(req.params.id);
+  await deleteBranchService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

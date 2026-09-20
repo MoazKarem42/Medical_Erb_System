@@ -69,7 +69,7 @@ const createInvoiceService = async (req) => {
   data.remainingAmount = totals.remainingAmount;
   data.status = data.status || totals.status;
 
-  data.invoiceNumber = await generateInvoiceNumber();
+  data.invoiceNumber = await generateInvoiceNumber(data.clinicId);
 
   if (req.user) {
     data.createdBy = req.user._id || req.user.id;
@@ -79,14 +79,14 @@ const createInvoiceService = async (req) => {
   await newInvoice.save();
 
   deleteCachePattern("dashboard:");
-  return await getInvoiceByIdService(newInvoice._id);
+  return await getInvoiceByIdService(newInvoice._id, data.clinicId);
 };
 
 //================== GET ALL INVOICES SERVICE
 
 const getAllInvoicesService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.patient) filter.patient = query.patient;
   if (query.doctor) filter.doctor = query.doctor;
@@ -113,8 +113,10 @@ const getAllInvoicesService = async (query) => {
 
 //================== GET INVOICE BY ID SERVICE
 
-const getInvoiceByIdService = async (id) => {
-  const invoice = await populateInvoice(Invoice.findById(id)).lean();
+const getInvoiceByIdService = async (id, clinicId) => {
+  const invoice = await populateInvoice(
+    Invoice.findOne({ _id: id, clinicId }),
+  ).lean();
 
   if (!invoice) {
     throw appError.createError(FAIL, "Invoice not found", 404);
@@ -127,8 +129,9 @@ const getInvoiceByIdService = async (id) => {
 
 const updateInvoiceService = async (id, req) => {
   const data = { ...req.body };
+  const clinicId = req.clinicId;
 
-  const existingInvoice = await Invoice.findById(id);
+  const existingInvoice = await Invoice.findOne({ _id: id, clinicId });
   if (!existingInvoice) {
     throw appError.createError(FAIL, "Invoice not found", 404);
   }
@@ -195,7 +198,7 @@ const updateInvoiceService = async (id, req) => {
   delete data.invoiceNumber;
 
   const updatedInvoice = await populateInvoice(
-    Invoice.findByIdAndUpdate(id, data, { new: true, runValidators: true }),
+    Invoice.findOneAndUpdate({ _id: id, clinicId }, data, { new: true, runValidators: true }),
   );
 
   deleteCachePattern("dashboard:");
@@ -204,8 +207,8 @@ const updateInvoiceService = async (id, req) => {
 
 //================== DELETE INVOICE SERVICE (Hard Delete)
 
-const deleteInvoiceService = async (id) => {
-  const deletedInvoice = await Invoice.findByIdAndDelete(id);
+const deleteInvoiceService = async (id, clinicId) => {
+  const deletedInvoice = await Invoice.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedInvoice) {
     throw appError.createError(FAIL, "Invoice not found", 404);

@@ -15,8 +15,9 @@ const { deleteCachePattern } = require("../utils/cache");
 
 const createPaymentService = async (req) => {
   const data = { ...req.body };
+  const clinicId = req.clinicId;
 
-  const invoice = await Invoice.findById(data.invoice);
+  const invoice = await Invoice.findOne({ _id: data.invoice, clinicId });
   if (!invoice) {
     throw appError.createError(FAIL, "Invoice not found", 404);
   }
@@ -63,7 +64,7 @@ const createPaymentService = async (req) => {
   await syncInvoicePaymentStatus(invoice._id);
 
   deleteCachePattern("dashboard:");
-  return await getPaymentByIdService(newPayment._id);
+  return await getPaymentByIdService(newPayment._id, clinicId);
 };
 
 //================== GET ALL PAYMENTS SERVICE
@@ -71,6 +72,7 @@ const createPaymentService = async (req) => {
 const getAllPaymentsService = async (query) => {
   const { page, limit, skip } = getPagination(query);
   const filter = buildPaymentFilter(query);
+  filter.clinicId = query.clinicId;
 
   const [payments, total] = await Promise.all([
     populatePayment(
@@ -87,8 +89,10 @@ const getAllPaymentsService = async (query) => {
 
 //================== GET PAYMENT BY ID SERVICE
 
-const getPaymentByIdService = async (id) => {
-  const payment = await populatePayment(Payment.findById(id)).lean();
+const getPaymentByIdService = async (id, clinicId) => {
+  const payment = await populatePayment(
+    Payment.findOne({ _id: id, clinicId }),
+  ).lean();
 
   if (!payment) {
     throw appError.createError(FAIL, "Payment not found", 404);
@@ -101,8 +105,9 @@ const getPaymentByIdService = async (id) => {
 
 const updatePaymentService = async (id, req) => {
   const data = { ...req.body };
+  const clinicId = req.clinicId;
 
-  const existingPayment = await Payment.findById(id);
+  const existingPayment = await Payment.findOne({ _id: id, clinicId });
   if (!existingPayment) {
     throw appError.createError(FAIL, "Payment not found", 404);
   }
@@ -164,7 +169,7 @@ const updatePaymentService = async (id, req) => {
   }
 
   const updatedPayment = await populatePayment(
-    Payment.findByIdAndUpdate(id, data, { new: true, runValidators: true }),
+    Payment.findOneAndUpdate({ _id: id, clinicId }, data, { new: true, runValidators: true }),
   );
 
   // Sync affected invoice(s)
@@ -179,8 +184,8 @@ const updatePaymentService = async (id, req) => {
 
 //================== DELETE PAYMENT SERVICE (Hard Delete)
 
-const deletePaymentService = async (id) => {
-  const deletedPayment = await Payment.findByIdAndDelete(id);
+const deletePaymentService = async (id, clinicId) => {
+  const deletedPayment = await Payment.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedPayment) {
     throw appError.createError(FAIL, "Payment not found", 404);

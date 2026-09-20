@@ -11,7 +11,10 @@ const { SUCCESS } = require("../utils/http.status");
 //================== CREATE DOCTOR CONTROLLER
 
 const createDoctorController = asyncErrorWrapper(async (req, res) => {
-  const doctor = await createDoctorService(req.body);
+  const doctor = await createDoctorService({
+    ...req.body,
+    clinicId: req.clinicId,
+  });
 
   return res.status(201).json({
     status: SUCCESS,
@@ -22,7 +25,10 @@ const createDoctorController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL DOCTORS CONTROLLER
 
 const getAllDoctorsController = asyncErrorWrapper(async (req, res) => {
-  const { doctors, meta } = await getAllDoctorsService(req.query);
+  const { doctors, meta } = await getAllDoctorsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -34,7 +40,7 @@ const getAllDoctorsController = asyncErrorWrapper(async (req, res) => {
 //================== GET DOCTOR BY ID CONTROLLER
 
 const getDoctorByIdController = asyncErrorWrapper(async (req, res) => {
-  const doctor = await getDoctorByIdService(req.params.id);
+  const doctor = await getDoctorByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -45,7 +51,11 @@ const getDoctorByIdController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE DOCTOR CONTROLLER
 
 const updateDoctorController = asyncErrorWrapper(async (req, res) => {
-  const doctor = await updateDoctorService(req.params.id, req.body);
+  const doctor = await updateDoctorService(
+    req.params.id,
+    req.clinicId,
+    req.body,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -56,7 +66,7 @@ const updateDoctorController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE DOCTOR CONTROLLER (Soft Delete)
 
 const deleteDoctorController = asyncErrorWrapper(async (req, res) => {
-  await deleteDoctorService(req.params.id);
+  await deleteDoctorService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

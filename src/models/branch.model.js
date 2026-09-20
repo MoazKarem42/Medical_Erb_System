@@ -2,7 +2,7 @@ const { Schema, model } = require("mongoose");
 
 const branchSchema = new Schema(
   {
-    clinic: {
+    clinicId: {
       type: Schema.Types.ObjectId,
       ref: "Clinic",
       required: [true, "Clinic Is Required"],
@@ -61,7 +61,7 @@ const branchSchema = new Schema(
   { timestamps: true },
 );
 
-branchSchema.index({ clinic: 1 });
+branchSchema.index({ clinicId: 1 });
 
 const Branch = model("Branch", branchSchema);
 module.exports = Branch;

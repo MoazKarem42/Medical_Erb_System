@@ -15,6 +15,7 @@ const populatePayment = (query) =>
 const buildPaymentFilter = (query) => {
   const filter = {};
 
+  if (query.clinicId) filter.clinicId = query.clinicId;
   if (query.invoice) filter.invoice = query.invoice;
   if (query.patient) filter.patient = query.patient;
   if (query.paymentMethod) filter.paymentMethod = query.paymentMethod;

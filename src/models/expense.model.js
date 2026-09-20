@@ -2,6 +2,11 @@ const { Schema, model } = require("mongoose");
 
 const expenseSchema = new Schema(
   {
+    clinicId: {
+      type: Schema.Types.ObjectId,
+      ref: "Clinic",
+      required: [true, "Clinic Is Required"],
+    },
     branch: {
       type: Schema.Types.ObjectId,
       ref: "Branch",
@@ -59,10 +64,10 @@ const expenseSchema = new Schema(
   { timestamps: true },
 );
 
-expenseSchema.index({ branch: 1 });
-expenseSchema.index({ category: 1 });
-expenseSchema.index({ date: -1 });
-expenseSchema.index({ branch: 1, date: -1 });
+expenseSchema.index({ clinicId: 1, branch: 1 });
+expenseSchema.index({ clinicId: 1, category: 1 });
+expenseSchema.index({ clinicId: 1, date: -1 });
+expenseSchema.index({ clinicId: 1, branch: 1, date: -1 });
 
 const Expense = model("Expense", expenseSchema);
 module.exports = Expense;

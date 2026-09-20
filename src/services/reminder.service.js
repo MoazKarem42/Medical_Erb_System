@@ -69,7 +69,7 @@ const createReminderService = async (data, userId) => {
 
 const getAllRemindersService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.patient) filter.patient = query.patient;
   if (query.doctor) filter.doctor = query.doctor;
@@ -132,6 +132,7 @@ const getAllRemindersService = async (query) => {
 
 const getDueRemindersService = async (query) => {
   const filter = {
+    clinicId: query.clinicId,
     status: "pending",
   };
 
@@ -167,8 +168,8 @@ const getDueRemindersService = async (query) => {
 
 //================== GET REMINDER BY ID SERVICE
 
-const getReminderByIdService = async (id) => {
-  const reminder = await Reminder.findById(id)
+const getReminderByIdService = async (id, clinicId) => {
+  const reminder = await Reminder.findOne({ _id: id, clinicId })
     .populate("patient", "name phone email gender dateOfBirth")
     .populate("doctor", "name specialty phone")
     .populate("branch", "name address phone")
@@ -185,8 +186,8 @@ const getReminderByIdService = async (id) => {
 
 //================== UPDATE REMINDER SERVICE (Protects status and sentAt)
 
-const updateReminderService = async (id, data) => {
-  const existingReminder = await Reminder.findById(id);
+const updateReminderService = async (id, clinicId, data) => {
+  const existingReminder = await Reminder.findOne({ _id: id, clinicId });
   if (!existingReminder) {
     throw appError.createError(FAIL, "Reminder not found", 404);
   }
@@ -225,8 +226,8 @@ const updateReminderService = async (id, data) => {
     }
   }
 
-  const updatedReminder = await Reminder.findByIdAndUpdate(
-    id,
+  const updatedReminder = await Reminder.findOneAndUpdate(
+    { _id: id, clinicId },
     cleanData,
     { new: true, runValidators: true }
   )
@@ -241,8 +242,8 @@ const updateReminderService = async (id, data) => {
 
 //================== UPDATE REMINDER STATUS SERVICE (Dedicated for Drag & Drop / manual transition)
 
-const updateReminderStatusService = async (id, newStatus) => {
-  const existingReminder = await Reminder.findById(id);
+const updateReminderStatusService = async (id, clinicId, newStatus) => {
+  const existingReminder = await Reminder.findOne({ _id: id, clinicId });
   if (!existingReminder) {
     throw appError.createError(FAIL, "Reminder not found", 404);
   }
@@ -254,8 +255,8 @@ const updateReminderStatusService = async (id, newStatus) => {
     updateFields.sentAt = null;
   }
 
-  const updatedReminder = await Reminder.findByIdAndUpdate(
-    id,
+  const updatedReminder = await Reminder.findOneAndUpdate(
+    { _id: id, clinicId },
     updateFields,
     { new: true, runValidators: true }
   )
@@ -270,14 +271,14 @@ const updateReminderStatusService = async (id, newStatus) => {
 
 //================== DELETE REMINDER SERVICE (Soft delete by setting status = "cancelled")
 
-const deleteReminderService = async (id) => {
-  const existingReminder = await Reminder.findById(id);
+const deleteReminderService = async (id, clinicId) => {
+  const existingReminder = await Reminder.findOne({ _id: id, clinicId });
   if (!existingReminder) {
     throw appError.createError(FAIL, "Reminder not found", 404);
   }
 
-  const cancelledReminder = await Reminder.findByIdAndUpdate(
-    id,
+  const cancelledReminder = await Reminder.findOneAndUpdate(
+    { _id: id, clinicId },
     { status: "cancelled" },
     { new: true }
   )
@@ -292,8 +293,8 @@ const deleteReminderService = async (id) => {
 
 //================== SEND REMINDER VIA WHATSAPP SERVICE
 
-const sendReminderWhatsAppService = async (id, customPhone) => {
-  const reminder = await Reminder.findById(id)
+const sendReminderWhatsAppService = async (id, clinicId, customPhone) => {
+  const reminder = await Reminder.findOne({ _id: id, clinicId })
     .populate("patient", "name phone email gender dateOfBirth")
     .populate("doctor", "name specialty phone")
     .populate("branch", "name address phone")

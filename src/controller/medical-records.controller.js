@@ -24,7 +24,10 @@ const createMedicalRecordController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL MEDICAL RECORDS CONTROLLER
 
 const getAllMedicalRecordsController = asyncErrorWrapper(async (req, res) => {
-  const { records, meta } = await getAllMedicalRecordsService(req.query);
+  const { records, meta } = await getAllMedicalRecordsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -36,7 +39,7 @@ const getAllMedicalRecordsController = asyncErrorWrapper(async (req, res) => {
 //================== GET MEDICAL RECORD BY ID CONTROLLER
 
 const getMedicalRecordByIdController = asyncErrorWrapper(async (req, res) => {
-  const record = await getMedicalRecordByIdService(req.params.id);
+  const record = await getMedicalRecordByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -58,7 +61,7 @@ const updateMedicalRecordController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE MEDICAL RECORD CONTROLLER (Soft Delete)
 
 const deleteMedicalRecordController = asyncErrorWrapper(async (req, res) => {
-  const result = await deleteMedicalRecordService(req.params.id);
+  const result = await deleteMedicalRecordService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -69,7 +72,7 @@ const deleteMedicalRecordController = asyncErrorWrapper(async (req, res) => {
 //================== RESTORE MEDICAL RECORD CONTROLLER
 
 const restoreMedicalRecordController = asyncErrorWrapper(async (req, res) => {
-  const result = await restoreMedicalRecordService(req.params.id);
+  const result = await restoreMedicalRecordService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -83,7 +86,8 @@ const restoreMedicalRecordController = asyncErrorWrapper(async (req, res) => {
 const deleteAttachmentController = asyncErrorWrapper(async (req, res) => {
   const result = await deleteAttachmentService(
     req.params.id,
-    req.params.attachmentId
+    req.clinicId,
+    req.params.attachmentId,
   );
 
   return res.status(200).json({

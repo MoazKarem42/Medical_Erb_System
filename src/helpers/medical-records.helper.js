@@ -35,7 +35,7 @@ const resolveCloudinaryResourceType = (mimetype = "") => {
 // Standard populate helper for medical record queries
 const populateMedicalRecord = (query) => {
   return query
-    .populate("clinic", "name logo phone email address")
+    .populate("clinicId", "name logo phone email address")
     .populate("branch", "name address phone")
     .populate("patient", "name phone email gender dateOfBirth")
     .populate("doctor", "name specialty phone email")
@@ -90,8 +90,8 @@ const deleteCloudinaryAttachment = async (publicId, resourceType = "image") => {
 
 // Validate entity references for medical record
 const validateMedicalRecordReferences = async (data, isUpdate = false) => {
-  if (data.clinic || !isUpdate) {
-    const clinic = await Clinic.findOne({ _id: data.clinic, isActive: true });
+  if (data.clinicId || !isUpdate) {
+    const clinic = await Clinic.findOne({ _id: data.clinicId, isActive: true });
     if (!clinic) {
       throw appError.createError(FAIL, "Clinic not found or inactive", 404);
     }
@@ -138,7 +138,7 @@ const buildMedicalRecordFilter = (query) => {
     filter.isDeleted = false;
   }
 
-  if (query.clinic) filter.clinic = query.clinic;
+  if (query.clinicId) filter.clinicId = query.clinicId;
   if (query.branch) filter.branch = query.branch;
   if (query.patient) filter.patient = query.patient;
   if (query.doctor) filter.doctor = query.doctor;

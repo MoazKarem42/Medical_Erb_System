@@ -2,6 +2,11 @@ const { Schema, model } = require("mongoose");
 
 const reminderSchema = new Schema(
   {
+    clinicId: {
+      type: Schema.Types.ObjectId,
+      ref: "Clinic",
+      required: [true, "Clinic Is Required"],
+    },
     patient: {
       type: Schema.Types.ObjectId,
       ref: "Patient",
@@ -59,10 +64,10 @@ const reminderSchema = new Schema(
   { timestamps: true }
 );
 
-reminderSchema.index({ patient: 1 });
-reminderSchema.index({ branch: 1 });
-reminderSchema.index({ status: 1, reminderDate: 1 });
-reminderSchema.index({ reminderDate: 1 });
+reminderSchema.index({ clinicId: 1, patient: 1 });
+reminderSchema.index({ clinicId: 1, branch: 1 });
+reminderSchema.index({ clinicId: 1, status: 1, reminderDate: 1 });
+reminderSchema.index({ clinicId: 1, reminderDate: 1 });
 
 const Reminder = model("Reminder", reminderSchema);
 module.exports = Reminder;

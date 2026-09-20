@@ -8,12 +8,14 @@ const {
 
 const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
+const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
 const { ADMIN, ACCOUNTANT } = require("../utils/roles");
 
 const router = express.Router();
 
 router.use(authenticate);
+router.use(tenantScope);
 router.use(allowedTo(ADMIN, ACCOUNTANT));
 
 router.get(

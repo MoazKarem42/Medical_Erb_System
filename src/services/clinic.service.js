@@ -58,6 +58,10 @@ const getAllClinicsService = async (query) => {
     filter.isActive = true;
   }
 
+  if (query._id) {
+    filter._id = query._id;
+  }
+
   if (query.search) {
     filter.name = { $regex: query.search, $options: "i" };
   }
@@ -154,7 +158,7 @@ const deleteClinicService = async (id) => {
   }
 
   // Delete all branches belonging to this clinic
-  await Branch.deleteMany({ clinic: id });
+  await Branch.deleteMany({ clinicId: id });
 
   return deletedClinic;
 };

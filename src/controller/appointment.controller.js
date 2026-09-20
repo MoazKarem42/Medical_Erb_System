@@ -22,7 +22,10 @@ const createAppointmentController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL APPOINTMENTS CONTROLLER
 
 const getAllAppointmentsController = asyncErrorWrapper(async (req, res) => {
-  const { appointments, meta } = await getAllAppointmentsService(req.query);
+  const { appointments, meta } = await getAllAppointmentsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -34,7 +37,7 @@ const getAllAppointmentsController = asyncErrorWrapper(async (req, res) => {
 //================== GET APPOINTMENT BY ID CONTROLLER
 
 const getAppointmentByIdController = asyncErrorWrapper(async (req, res) => {
-  const appointment = await getAppointmentByIdService(req.params.id);
+  const appointment = await getAppointmentByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -56,7 +59,7 @@ const updateAppointmentController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE APPOINTMENT CONTROLLER (Cancel)
 
 const deleteAppointmentController = asyncErrorWrapper(async (req, res) => {
-  const appointment = await deleteAppointmentService(req.params.id);
+  const appointment = await deleteAppointmentService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

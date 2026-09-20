@@ -2,7 +2,7 @@ const { Schema, model } = require("mongoose");
 
 const medicalRecordSchema = new Schema(
   {
-    clinic: {
+    clinicId: {
       type: Schema.Types.ObjectId,
       ref: "Clinic",
       required: [true, "Clinic Is Required"],
@@ -94,11 +94,11 @@ const medicalRecordSchema = new Schema(
   { timestamps: true }
 );
 
-medicalRecordSchema.index({ clinic: 1, patient: 1, isDeleted: 1 });
-medicalRecordSchema.index({ patient: 1, visitDate: -1, isDeleted: 1 });
-medicalRecordSchema.index({ appointment: 1, isDeleted: 1 });
-medicalRecordSchema.index({ doctor: 1, isDeleted: 1 });
-medicalRecordSchema.index({ isDeleted: 1 });
+medicalRecordSchema.index({ clinicId: 1, patient: 1, isDeleted: 1 });
+medicalRecordSchema.index({ clinicId: 1, patient: 1, visitDate: -1, isDeleted: 1 });
+medicalRecordSchema.index({ clinicId: 1, appointment: 1, isDeleted: 1 });
+medicalRecordSchema.index({ clinicId: 1, doctor: 1, isDeleted: 1 });
+medicalRecordSchema.index({ clinicId: 1, isDeleted: 1 });
 
 const MedicalRecord = model("MedicalRecord", medicalRecordSchema);
 module.exports = MedicalRecord;

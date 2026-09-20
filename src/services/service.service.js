@@ -31,12 +31,10 @@ const createServiceService = async (req) => {
 
 const getAllServicesService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.branch) filter.branch = query.branch;
   if (query.category) filter.category = query.category;
-
-
 
   if (query.search) {
     filter.name = { $regex: query.search, $options: "i" };
@@ -56,8 +54,8 @@ const getAllServicesService = async (query) => {
 
 //================== GET SERVICE BY ID SERVICE
 
-const getServiceByIdService = async (id) => {
-  const service = await Service.findById(id).populate(
+const getServiceByIdService = async (id, clinicId) => {
+  const service = await Service.findOne({ _id: id, clinicId }).populate(
     "branch",
     "name address phone",
   );
@@ -71,8 +69,8 @@ const getServiceByIdService = async (id) => {
 
 //================== UPDATE SERVICE SERVICE
 
-const updateServiceService = async (id, data) => {
-  const existingService = await Service.findById(id);
+const updateServiceService = async (id, clinicId, data) => {
+  const existingService = await Service.findOne({ _id: id, clinicId });
   if (!existingService) {
     throw appError.createError(FAIL, "Service not found", 404);
   }
@@ -84,18 +82,22 @@ const updateServiceService = async (id, data) => {
     }
   }
 
-  const updatedService = await Service.findByIdAndUpdate(id, data, {
-    new: true,
-    runValidators: true,
-  }).populate("branch", "name address phone");
+  const updatedService = await Service.findOneAndUpdate(
+    { _id: id, clinicId },
+    data,
+    {
+      new: true,
+      runValidators: true,
+    },
+  ).populate("branch", "name address phone");
 
   return updatedService;
 };
 
-//================== DELETE SERVICE SERVICE 
+//================== DELETE SERVICE SERVICE
 
-const deleteServiceService = async (id) => {
-  const deletedService = await Service.findByIdAndDelete(id);
+const deleteServiceService = async (id, clinicId) => {
+  const deletedService = await Service.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedService) {
     throw appError.createError(FAIL, "Service not found", 404);

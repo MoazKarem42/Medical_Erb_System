@@ -2,10 +2,14 @@ const { Schema, model } = require("mongoose");
 
 const invoiceSchema = new Schema(
   {
+    clinicId: {
+      type: Schema.Types.ObjectId,
+      ref: "Clinic",
+      required: [true, "Clinic Is Required"],
+    },
     invoiceNumber: {
       type: String,
       required: [true, "Invoice Number Is Required"],
-      unique: true,
       trim: true,
     },
     patient: {
@@ -80,14 +84,16 @@ const invoiceSchema = new Schema(
   { timestamps: true }
 );
 
-invoiceSchema.index({ patient: 1 });
-invoiceSchema.index({ branch: 1 });
-invoiceSchema.index({ status: 1 });
-invoiceSchema.index({ issueDate: -1 });
-invoiceSchema.index({ service: 1 });
-invoiceSchema.index({ branch: 1, issueDate: -1 });
-invoiceSchema.index({ branch: 1, status: 1 });
-invoiceSchema.index({ patient: 1, createdAt: -1 });
+// invoiceNumber is now unique per clinic instead of globally
+invoiceSchema.index({ clinicId: 1, invoiceNumber: 1 }, { unique: true });
+invoiceSchema.index({ clinicId: 1, patient: 1 });
+invoiceSchema.index({ clinicId: 1, branch: 1 });
+invoiceSchema.index({ clinicId: 1, status: 1 });
+invoiceSchema.index({ clinicId: 1, issueDate: -1 });
+invoiceSchema.index({ clinicId: 1, service: 1 });
+invoiceSchema.index({ clinicId: 1, branch: 1, issueDate: -1 });
+invoiceSchema.index({ clinicId: 1, branch: 1, status: 1 });
+invoiceSchema.index({ clinicId: 1, patient: 1, createdAt: -1 });
 
 const Invoice = model("Invoice", invoiceSchema);
 module.exports = Invoice;

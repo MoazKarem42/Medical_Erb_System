@@ -23,7 +23,10 @@ const createPatientController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL PATIENTS CONTROLLER
 
 const getAllPatientsController = asyncErrorWrapper(async (req, res) => {
-  const { patients, meta } = await getAllPatientsService(req.query);
+  const { patients, meta } = await getAllPatientsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -35,7 +38,7 @@ const getAllPatientsController = asyncErrorWrapper(async (req, res) => {
 //================== GET PATIENT BY ID CONTROLLER
 
 const getPatientByIdController = asyncErrorWrapper(async (req, res) => {
-  const patient = await getPatientByIdService(req.params.id);
+  const patient = await getPatientByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -57,7 +60,7 @@ const updatePatientController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE PATIENT CONTROLLER (Hard Delete)
 
 const deletePatientController = asyncErrorWrapper(async (req, res) => {
-  await deletePatientService(req.params.id);
+  await deletePatientService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -68,7 +71,7 @@ const deletePatientController = asyncErrorWrapper(async (req, res) => {
 //================== GET PATIENT STATEMENT CONTROLLER
 
 const getPatientStatementController = asyncErrorWrapper(async (req, res) => {
-  const statement = await getPatientStatementService(req.params.id);
+  const statement = await getPatientStatementService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

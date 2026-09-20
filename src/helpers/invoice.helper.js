@@ -36,11 +36,10 @@ const calculateInvoiceTotals = ({ price = 0, discount = 0, paidAmount = 0 }) => 
 };
 
 
-const generateInvoiceNumber = async () => {
-  const count = await Invoice.countDocuments();//10
+const generateInvoiceNumber = async (clinicId) => {
+  const count = await Invoice.countDocuments({ clinicId });
   const nextNumber = count + 1;
-  // return `INV-${String(nextNumber).padStart(3, "0")}`;
-  return `INV-${String(Math.ceil(Math.random() * 999)).padStart(3, "0")}`;
+  return `INV-${String(nextNumber).padStart(3, "0")}`;
 };
 
 module.exports = {

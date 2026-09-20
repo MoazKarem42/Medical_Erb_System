@@ -22,7 +22,10 @@ const createPaymentController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL PAYMENTS CONTROLLER
 
 const getAllPaymentsController = asyncErrorWrapper(async (req, res) => {
-  const { payments, meta } = await getAllPaymentsService(req.query);
+  const { payments, meta } = await getAllPaymentsService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -34,7 +37,7 @@ const getAllPaymentsController = asyncErrorWrapper(async (req, res) => {
 //================== GET PAYMENT BY ID CONTROLLER
 
 const getPaymentByIdController = asyncErrorWrapper(async (req, res) => {
-  const payment = await getPaymentByIdService(req.params.id);
+  const payment = await getPaymentByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -56,7 +59,7 @@ const updatePaymentController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE PAYMENT CONTROLLER (Hard Delete)
 
 const deletePaymentController = asyncErrorWrapper(async (req, res) => {
-  const payment = await deletePaymentService(req.params.id);
+  const payment = await deletePaymentService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

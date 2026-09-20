@@ -21,7 +21,7 @@ const createPatientService = async (req) => {
   const [branchExists, existingPatient] = await Promise.all([
     Branch.findById(data.branch).select("_id").lean(),
     data.nationalId
-      ? Patient.findOne({ nationalId: data.nationalId }).select("_id").lean()
+      ? Patient.findOne({ nationalId: data.nationalId, clinicId: data.clinicId }).select("_id").lean()
       : Promise.resolve(null),
   ]);
 
@@ -67,7 +67,7 @@ const createPatientService = async (req) => {
 
 const getAllPatientsService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = {};
+  const filter = { clinicId: query.clinicId };
 
   if (query.branch) {
     filter.branch = query.branch;
@@ -97,8 +97,8 @@ const getAllPatientsService = async (query) => {
 
 //================== GET PATIENT BY ID SERVICE
 
-const getPatientByIdService = async (id) => {
-  const patient = await Patient.findById(id)
+const getPatientByIdService = async (id, clinicId) => {
+  const patient = await Patient.findOne({ _id: id, clinicId })
     .populate("branch", "name phone address")
     .populate("createdBy", "name email role")
     .lean();
@@ -114,6 +114,7 @@ const getPatientByIdService = async (id) => {
 
 const updatePatientService = async (id, req) => {
   const data = { ...req.body };
+  const clinicId = req.clinicId;
 
   if (data.nationalId) {
     data.nationalId = data.nationalId.trim();
@@ -124,6 +125,7 @@ const updatePatientService = async (id, req) => {
     data.nationalId
       ? Patient.findOne({
           nationalId: data.nationalId,
+          clinicId,
           _id: { $ne: id },
         }).select("_id").lean()
       : Promise.resolve(null),
@@ -150,10 +152,14 @@ const updatePatientService = async (id, req) => {
     data.photo = uploadedImage.secure_url;
   }
 
-  const updatedPatient = await Patient.findByIdAndUpdate(id, data, {
-    new: true,
-    runValidators: true,
-  })
+  const updatedPatient = await Patient.findOneAndUpdate(
+    { _id: id, clinicId },
+    data,
+    {
+      new: true,
+      runValidators: true,
+    },
+  )
     .populate("branch", "name phone address")
     .populate("createdBy", "name email role");
 
@@ -167,8 +173,8 @@ const updatePatientService = async (id, req) => {
 
 //================== DELETE PATIENT SERVICE (Hard Delete)
 
-const deletePatientService = async (id) => {
-  const deletedPatient = await Patient.findByIdAndDelete(id);
+const deletePatientService = async (id, clinicId) => {
+  const deletedPatient = await Patient.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedPatient) {
     throw appError.createError(FAIL, "Patient not found", 404);
@@ -180,19 +186,19 @@ const deletePatientService = async (id) => {
 
 //================== GET PATIENT STATEMENT SERVICE
 
-const getPatientStatementService = async (patientId) => {
-  const patient = await Patient.findById(patientId).select("name phone email").lean();
+const getPatientStatementService = async (patientId, clinicId) => {
+  const patient = await Patient.findOne({ _id: patientId, clinicId }).select("name phone email").lean();
   if (!patient) {
     throw appError.createError(FAIL, "Patient not found", 404);
   }
 
   const [invoices, payments] = await Promise.all([
-    Invoice.find({ patient: patientId })
+    Invoice.find({ patient: patientId, clinicId })
       .populate("service", "name")
       .populate("doctor", "name specialty")
       .sort({ createdAt: -1 })
       .lean(),
-    Payment.find({ patient: patientId })
+    Payment.find({ patient: patientId, clinicId })
       .populate("invoice", "invoiceNumber")
       .sort({ paymentDate: -1, createdAt: -1 })
       .lean(),

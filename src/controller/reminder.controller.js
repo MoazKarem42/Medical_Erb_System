@@ -15,7 +15,13 @@ const { SUCCESS } = require("../utils/http.status");
 
 const createReminderController = asyncErrorWrapper(async (req, res) => {
   const userId = req.user?._id || req.user?.id;
-  const reminder = await createReminderService(req.body, userId);
+  const reminder = await createReminderService(
+    {
+      ...req.body,
+      clinicId: req.clinicId,
+    },
+    userId,
+  );
 
   return res.status(201).json({
     status: SUCCESS,
@@ -26,7 +32,10 @@ const createReminderController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL REMINDERS CONTROLLER
 
 const getAllRemindersController = asyncErrorWrapper(async (req, res) => {
-  const { reminders, meta } = await getAllRemindersService(req.query);
+  const { reminders, meta } = await getAllRemindersService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -38,7 +47,10 @@ const getAllRemindersController = asyncErrorWrapper(async (req, res) => {
 //================== GET DUE REMINDERS CONTROLLER
 
 const getDueRemindersController = asyncErrorWrapper(async (req, res) => {
-  const { reminders, meta } = await getDueRemindersService(req.query);
+  const { reminders, meta } = await getDueRemindersService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -50,7 +62,7 @@ const getDueRemindersController = asyncErrorWrapper(async (req, res) => {
 //================== GET REMINDER BY ID CONTROLLER
 
 const getReminderByIdController = asyncErrorWrapper(async (req, res) => {
-  const reminder = await getReminderByIdService(req.params.id);
+  const reminder = await getReminderByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -61,7 +73,11 @@ const getReminderByIdController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE REMINDER CONTROLLER
 
 const updateReminderController = asyncErrorWrapper(async (req, res) => {
-  const reminder = await updateReminderService(req.params.id, req.body);
+  const reminder = await updateReminderService(
+    req.params.id,
+    req.clinicId,
+    req.body,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -72,7 +88,11 @@ const updateReminderController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE REMINDER STATUS CONTROLLER
 
 const updateReminderStatusController = asyncErrorWrapper(async (req, res) => {
-  const reminder = await updateReminderStatusService(req.params.id, req.body.status);
+  const reminder = await updateReminderStatusService(
+    req.params.id,
+    req.clinicId,
+    req.body.status,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -83,7 +103,7 @@ const updateReminderStatusController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE REMINDER CONTROLLER (Soft Delete -> status: cancelled)
 
 const deleteReminderController = asyncErrorWrapper(async (req, res) => {
-  const reminder = await deleteReminderService(req.params.id);
+  const reminder = await deleteReminderService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -95,7 +115,11 @@ const deleteReminderController = asyncErrorWrapper(async (req, res) => {
 //================== SEND REMINDER WHATSAPP CONTROLLER
 
 const sendReminderWhatsAppController = asyncErrorWrapper(async (req, res) => {
-  const result = await sendReminderWhatsAppService(req.params.id, req.body.phone);
+  const result = await sendReminderWhatsAppService(
+    req.params.id,
+    req.clinicId,
+    req.body.phone,
+  );
 
   return res.status(200).json({
     status: SUCCESS,

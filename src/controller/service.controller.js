@@ -22,7 +22,10 @@ const createServiceController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL SERVICES CONTROLLER
 
 const getAllServicesController = asyncErrorWrapper(async (req, res) => {
-  const { services, meta } = await getAllServicesService(req.query);
+  const { services, meta } = await getAllServicesService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -34,7 +37,7 @@ const getAllServicesController = asyncErrorWrapper(async (req, res) => {
 //================== GET SERVICE BY ID CONTROLLER
 
 const getServiceByIdController = asyncErrorWrapper(async (req, res) => {
-  const service = await getServiceByIdService(req.params.id);
+  const service = await getServiceByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -45,7 +48,11 @@ const getServiceByIdController = asyncErrorWrapper(async (req, res) => {
 //================== UPDATE SERVICE CONTROLLER
 
 const updateServiceController = asyncErrorWrapper(async (req, res) => {
-  const service = await updateServiceService(req.params.id, req.body);
+  const service = await updateServiceService(
+    req.params.id,
+    req.clinicId,
+    req.body,
+  );
 
   return res.status(200).json({
     status: SUCCESS,
@@ -56,7 +63,7 @@ const updateServiceController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE SERVICE CONTROLLER (Soft Delete)
 
 const deleteServiceController = asyncErrorWrapper(async (req, res) => {
-  const data = await deleteServiceService(req.params.id);
+  const data = await deleteServiceService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,

@@ -34,6 +34,7 @@ const authenticate = async (req, res, next) => {
     }
 
     req.user = user;
+    req.clinicId = user.clinicId;
     next();
   } catch (err) {
     const error = appError.createError(ERROR, err.message, 401);

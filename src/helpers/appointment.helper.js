@@ -95,6 +95,10 @@ async function validateDoctorAvailability({
     endTime: { $gt: startTime },
   };
 
+  if (doctor.clinicId) {
+    overlapQuery.clinicId = doctor.clinicId;
+  }
+
   if (excludeId) {
     overlapQuery._id = { $ne: excludeId };
   }

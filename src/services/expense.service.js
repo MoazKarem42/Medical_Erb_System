@@ -41,7 +41,7 @@ const createExpenseService = async (req) => {
   await newExpense.save();
 
   deleteCachePattern("dashboard:");
-  return await getExpenseByIdService(newExpense._id);
+  return await getExpenseByIdService(newExpense._id, data.clinicId);
 };
 
 //================== GET ALL EXPENSES SERVICE
@@ -49,6 +49,7 @@ const createExpenseService = async (req) => {
 const getAllExpensesService = async (query) => {
   const { page, limit, skip } = getPagination(query);
   const filter = buildExpenseFilter(query);
+  filter.clinicId = query.clinicId;
 
   const [expenses, total] = await Promise.all([
     populateExpense(
@@ -65,8 +66,10 @@ const getAllExpensesService = async (query) => {
 
 //================== GET EXPENSE BY ID SERVICE
 
-const getExpenseByIdService = async (id) => {
-  const expense = await populateExpense(Expense.findById(id)).lean();
+const getExpenseByIdService = async (id, clinicId) => {
+  const expense = await populateExpense(
+    Expense.findOne({ _id: id, clinicId }),
+  ).lean();
 
   if (!expense) {
     throw appError.createError(FAIL, "Expense not found", 404);
@@ -79,8 +82,9 @@ const getExpenseByIdService = async (id) => {
 
 const updateExpenseService = async (id, req) => {
   const data = { ...req.body };
+  const clinicId = req.clinicId;
 
-  const existingExpense = await Expense.findById(id);
+  const existingExpense = await Expense.findOne({ _id: id, clinicId });
   if (!existingExpense) {
     throw appError.createError(FAIL, "Expense not found", 404);
   }
@@ -106,7 +110,7 @@ const updateExpenseService = async (id, req) => {
   }
 
   const updatedExpense = await populateExpense(
-    Expense.findByIdAndUpdate(id, data, { new: true, runValidators: true }),
+    Expense.findOneAndUpdate({ _id: id, clinicId }, data, { new: true, runValidators: true }),
   );
 
   deleteCachePattern("dashboard:");
@@ -115,8 +119,8 @@ const updateExpenseService = async (id, req) => {
 
 //================== DELETE EXPENSE SERVICE (Hard Delete)
 
-const deleteExpenseService = async (id) => {
-  const deletedExpense = await Expense.findByIdAndDelete(id);
+const deleteExpenseService = async (id, clinicId) => {
+  const deletedExpense = await Expense.findOneAndDelete({ _id: id, clinicId });
 
   if (!deletedExpense) {
     throw appError.createError(FAIL, "Expense not found", 404);
@@ -135,6 +139,7 @@ const deleteExpenseService = async (id) => {
 
 const getExpenseSummaryService = async (query) => {
   const filter = buildExpenseFilter(query);
+  filter.clinicId = query.clinicId;
   return await aggregateExpenseSummary(filter);
 };
 

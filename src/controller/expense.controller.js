@@ -23,7 +23,10 @@ const createExpenseController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL EXPENSES CONTROLLER
 
 const getAllExpensesController = asyncErrorWrapper(async (req, res) => {
-  const { expenses, meta } = await getAllExpensesService(req.query);
+  const { expenses, meta } = await getAllExpensesService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,
@@ -35,7 +38,7 @@ const getAllExpensesController = asyncErrorWrapper(async (req, res) => {
 //================== GET EXPENSE BY ID CONTROLLER
 
 const getExpenseByIdController = asyncErrorWrapper(async (req, res) => {
-  const expense = await getExpenseByIdService(req.params.id);
+  const expense = await getExpenseByIdService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -57,7 +60,7 @@ const updateExpenseController = asyncErrorWrapper(async (req, res) => {
 //================== DELETE EXPENSE CONTROLLER (Hard Delete)
 
 const deleteExpenseController = asyncErrorWrapper(async (req, res) => {
-  const expense = await deleteExpenseService(req.params.id);
+  const expense = await deleteExpenseService(req.params.id, req.clinicId);
 
   return res.status(200).json({
     status: SUCCESS,
@@ -68,7 +71,10 @@ const deleteExpenseController = asyncErrorWrapper(async (req, res) => {
 //================== GET EXPENSE SUMMARY CONTROLLER
 
 const getExpenseSummaryController = asyncErrorWrapper(async (req, res) => {
-  const summary = await getExpenseSummaryService(req.query);
+  const summary = await getExpenseSummaryService({
+    ...req.query,
+    clinicId: req.clinicId,
+  });
 
   return res.status(200).json({
     status: SUCCESS,

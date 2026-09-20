@@ -2,6 +2,11 @@ const { Schema, model } = require("mongoose");
 
 const patientSchema = new Schema(
   {
+    clinicId: {
+      type: Schema.Types.ObjectId,
+      ref: "Clinic",
+      required: [true, "Clinic Is Required"],
+    },
     name: {
       type: String,
       required: [true, "Patient Name Is Required"],
@@ -43,8 +48,6 @@ const patientSchema = new Schema(
     nationalId: {
       type: String,
       trim: true,
-      unique: true,
-      sparse: true,
       match: [/^\d{14}$/, "National ID Must Be Exactly 14 Digits"],
       default: undefined,
     },
@@ -77,11 +80,12 @@ const patientSchema = new Schema(
   { timestamps: true },
 );
 
-patientSchema.index({ phone: 1 });
-patientSchema.index({ branch: 1 });
-patientSchema.index({ name: 1 });
-patientSchema.index({ branch: 1, name: 1 });
-patientSchema.index({ branch: 1, createdAt: -1 });
+patientSchema.index({ clinicId: 1, nationalId: 1 }, { unique: true, sparse: true });
+patientSchema.index({ clinicId: 1, phone: 1 });
+patientSchema.index({ clinicId: 1, branch: 1 });
+patientSchema.index({ clinicId: 1, name: 1 });
+patientSchema.index({ clinicId: 1, branch: 1, name: 1 });
+patientSchema.index({ clinicId: 1, branch: 1, createdAt: -1 });
 
 const Patient = model("Patient", patientSchema);
 module.exports = Patient;
