@@ -20,7 +20,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, DOCTOR } = require("../utils/roles");
+const { ADMIN, DOCTOR, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -30,7 +30,7 @@ router.use(tenantScope);
 router
   .route("/")
   .post(
-    allowedTo(ADMIN, DOCTOR),
+    allowedTo(ADMIN, DOCTOR, SUPERADMIN),
     createPrescriptionValidator,
     validateMiddleware,
     createPrescriptionController,
@@ -45,13 +45,13 @@ router
     getPrescriptionByIdController,
   )
   .patch(
-    allowedTo(ADMIN, DOCTOR),
+    allowedTo(ADMIN, DOCTOR, SUPERADMIN),
     updatePrescriptionValidator,
     validateMiddleware,
     updatePrescriptionController,
   )
   .delete(
-    allowedTo(ADMIN, DOCTOR),
+    allowedTo(ADMIN, DOCTOR, SUPERADMIN),
     prescriptionIdValidator,
     validateMiddleware,
     deletePrescriptionController,
@@ -59,7 +59,7 @@ router
 
 router.post(
   "/:id/whatsapp",
-  allowedTo(ADMIN, DOCTOR),
+  allowedTo(ADMIN, DOCTOR, SUPERADMIN),
   sendPrescriptionWhatsAppValidator,
   validateMiddleware,
   sendPrescriptionWhatsAppController,

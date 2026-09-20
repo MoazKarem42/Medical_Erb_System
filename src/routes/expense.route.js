@@ -20,7 +20,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, RECEPTIONIST, ACCOUNTANT } = require("../utils/roles");
+const { ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -31,7 +31,7 @@ router.use(tenantScope);
 router
   .route("/summary")
   .get(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     getExpenseSummaryController,
   );
 
@@ -39,14 +39,14 @@ router
 router
   .route("/")
   .post(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     upload.single("receiptImage"),
     createExpenseValidator,
     validateMiddleware,
     createExpenseController,
   )
   .get(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     getAllExpensesController,
   );
 
@@ -54,20 +54,20 @@ router
 router
   .route("/:id")
   .get(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     expenseIdValidator,
     validateMiddleware,
     getExpenseByIdController,
   )
   .patch(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     upload.single("receiptImage"),
     updateExpenseValidator,
     validateMiddleware,
     updateExpenseController,
   )
   .delete(
-    allowedTo(ADMIN),
+    allowedTo(ADMIN, SUPERADMIN),
     expenseIdValidator,
     validateMiddleware,
     deleteExpenseController,

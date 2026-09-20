@@ -18,7 +18,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, RECEPTIONIST, ACCOUNTANT } = require("../utils/roles");
+const { ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -28,7 +28,7 @@ router.use(tenantScope);
 router
   .route("/")
   .post(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     createPaymentValidator,
     validateMiddleware,
     createPaymentController,
@@ -39,13 +39,13 @@ router
   .route("/:id")
   .get(paymentIdValidator, validateMiddleware, getPaymentByIdController)
   .patch(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     updatePaymentValidator,
     validateMiddleware,
     updatePaymentController,
   )
   .delete(
-    allowedTo(ADMIN),
+    allowedTo(ADMIN, SUPERADMIN),
     paymentIdValidator,
     validateMiddleware,
     deletePaymentController,

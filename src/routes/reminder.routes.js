@@ -23,7 +23,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, DOCTOR, RECEPTIONIST } = require("../utils/roles");
+const { ADMIN, DOCTOR, RECEPTIONIST, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -33,7 +33,7 @@ router.use(tenantScope);
 router
   .route("/")
   .post(
-    allowedTo(ADMIN, DOCTOR, RECEPTIONIST),
+    allowedTo(ADMIN, DOCTOR, RECEPTIONIST, SUPERADMIN),
     createReminderValidator,
     validateMiddleware,
     createReminderController
@@ -51,13 +51,13 @@ router
     getReminderByIdController
   )
   .patch(
-    allowedTo(ADMIN, DOCTOR, RECEPTIONIST),
+    allowedTo(ADMIN, DOCTOR, RECEPTIONIST, SUPERADMIN),
     updateReminderValidator,
     validateMiddleware,
     updateReminderController
   )
   .delete(
-    allowedTo(ADMIN, RECEPTIONIST),
+    allowedTo(ADMIN, RECEPTIONIST, SUPERADMIN),
     reminderIdValidator,
     validateMiddleware,
     deleteReminderController
@@ -65,7 +65,7 @@ router
 
 router.patch(
   "/:id/status",
-  allowedTo(ADMIN, DOCTOR, RECEPTIONIST),
+  allowedTo(ADMIN, DOCTOR, RECEPTIONIST, SUPERADMIN),
   updateReminderStatusValidator,
   validateMiddleware,
   updateReminderStatusController
@@ -73,7 +73,7 @@ router.patch(
 
 router.post(
   "/:id/whatsapp",
-  allowedTo(ADMIN, DOCTOR, RECEPTIONIST),
+  allowedTo(ADMIN, DOCTOR, RECEPTIONIST, SUPERADMIN),
   sendReminderWhatsAppValidator,
   validateMiddleware,
   sendReminderWhatsAppController

@@ -22,7 +22,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, DOCTOR, NURSE, RECEPTIONIST } = require("../utils/roles");
+const { ADMIN, DOCTOR, NURSE, RECEPTIONIST, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -32,34 +32,34 @@ router.use(tenantScope);
 router
   .route("/")
   .post(
-    allowedTo(ADMIN, DOCTOR),
+    allowedTo(ADMIN, DOCTOR, SUPERADMIN),
     upload.array("attachments", 10),
     createMedicalRecordValidator,
     validateMiddleware,
     createMedicalRecordController
   )
   .get(
-    allowedTo(ADMIN, DOCTOR, NURSE, RECEPTIONIST),
+    allowedTo(ADMIN, DOCTOR, NURSE, RECEPTIONIST, SUPERADMIN),
     getAllMedicalRecordsController
   );
 
 router
   .route("/:id")
   .get(
-    allowedTo(ADMIN, DOCTOR, NURSE, RECEPTIONIST),
+    allowedTo(ADMIN, DOCTOR, NURSE, RECEPTIONIST, SUPERADMIN),
     medicalRecordIdValidator,
     validateMiddleware,
     getMedicalRecordByIdController
   )
   .patch(
-    allowedTo(ADMIN, DOCTOR),
+    allowedTo(ADMIN, DOCTOR, SUPERADMIN),
     upload.array("attachments", 10),
     updateMedicalRecordValidator,
     validateMiddleware,
     updateMedicalRecordController
   )
   .delete(
-    allowedTo(ADMIN, DOCTOR),
+    allowedTo(ADMIN, DOCTOR, SUPERADMIN),
     medicalRecordIdValidator,
     validateMiddleware,
     deleteMedicalRecordController
@@ -67,7 +67,7 @@ router
 
 router.patch(
   "/:id/restore",
-  allowedTo(ADMIN, DOCTOR),
+  allowedTo(ADMIN, DOCTOR, SUPERADMIN),
   medicalRecordIdValidator,
   validateMiddleware,
   restoreMedicalRecordController
@@ -75,7 +75,7 @@ router.patch(
 
 router.delete(
   "/:id/attachments/:attachmentId",
-  allowedTo(ADMIN, DOCTOR),
+  allowedTo(ADMIN, DOCTOR, SUPERADMIN),
   attachmentIdValidator,
   validateMiddleware,
   deleteAttachmentController

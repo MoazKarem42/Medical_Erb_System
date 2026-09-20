@@ -18,7 +18,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN } = require("../utils/roles");
+const { ADMIN, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -28,7 +28,7 @@ router.use(tenantScope);
 router
   .route("/")
   .post(
-    allowedTo(ADMIN),
+    allowedTo(ADMIN, SUPERADMIN),
     createBranchValidator,
     validateMiddleware,
     createBranchController,
@@ -39,13 +39,13 @@ router
   .route("/:id")
   .get(branchIdValidator, validateMiddleware, getBranchByIdController)
   .patch(
-    allowedTo(ADMIN),
+    allowedTo(ADMIN, SUPERADMIN),
     updateBranchValidator,
     validateMiddleware,
     updateBranchController,
   )
   .delete(
-    allowedTo(ADMIN),
+    allowedTo(ADMIN, SUPERADMIN),
     branchIdValidator,
     validateMiddleware,
     deleteBranchController,

@@ -22,13 +22,13 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN } = require("../utils/roles");
+const { ADMIN, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
 router.use(authenticate);
 router.use(tenantScope);
-router.use(allowedTo(ADMIN));
+router.use(allowedTo(ADMIN, SUPERADMIN));
 
 router
   .route("/")

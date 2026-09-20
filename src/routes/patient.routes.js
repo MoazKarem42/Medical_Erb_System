@@ -20,7 +20,7 @@ const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
 const allowedTo = require("../middlewares/allowed.middleare");
-const { ADMIN, RECEPTIONIST, DOCTOR, ACCOUNTANT } = require("../utils/roles");
+const { ADMIN, RECEPTIONIST, DOCTOR, ACCOUNTANT, SUPERADMIN } = require("../utils/roles");
 
 const router = express.Router();
 
@@ -30,7 +30,7 @@ router.use(tenantScope);
 router
   .route("/")
   .post(
-    allowedTo(ADMIN, RECEPTIONIST, DOCTOR),
+    allowedTo(ADMIN, RECEPTIONIST, DOCTOR, SUPERADMIN),
     upload.single("photo"),
     createPatientValidator,
     validateMiddleware,
@@ -41,7 +41,7 @@ router
 router
   .route("/:id/statement")
   .get(
-    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT),
+    allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
     patientIdValidator,
     validateMiddleware,
     getPatientStatementController,
@@ -51,14 +51,14 @@ router
   .route("/:id")
   .get(patientIdValidator, validateMiddleware, getPatientByIdController)
   .patch(
-    allowedTo(ADMIN, RECEPTIONIST, DOCTOR),
+    allowedTo(ADMIN, RECEPTIONIST, DOCTOR, SUPERADMIN),
     upload.single("photo"),
     updatePatientValidator,
     validateMiddleware,
     updatePatientController,
   )
   .delete(
-    allowedTo(ADMIN, RECEPTIONIST),
+    allowedTo(ADMIN, RECEPTIONIST, SUPERADMIN),
     patientIdValidator,
     validateMiddleware,
     deletePatientController,
