@@ -16,7 +16,12 @@ const tenantScope = (req, res, next) => {
 
   if (!clinicId) {
     if (req.user?.role === "superadmin") {
-      req.tenantFilter = {};
+      const explicitClinicId =
+        req.headers["x-clinic-id"] ||
+        req.query.clinicId ||
+        req.body?.clinicId;
+      req.clinicId = explicitClinicId;
+      req.tenantFilter = explicitClinicId ? { clinicId: explicitClinicId } : {};
       return next();
     }
     const error = appError.createError(

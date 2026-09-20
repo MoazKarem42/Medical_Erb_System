@@ -3,7 +3,7 @@ const { body, param } = require("express-validator");
 //================== CREATE MEDICAL RECORD VALIDATOR
 
 const createMedicalRecordValidator = [
-  body("clinic")
+  body("clinicId")
     .notEmpty()
     .withMessage("Clinic Is Required")
     .isMongoId()
@@ -64,7 +64,7 @@ const createMedicalRecordValidator = [
 const updateMedicalRecordValidator = [
   param("id").isMongoId().withMessage("Invalid Medical Record Id"),
 
-  body("clinic")
+  body("clinicId")
     .optional({ checkFalsy: true })
     .isMongoId()
     .withMessage("Invalid Clinic Id"),

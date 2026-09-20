@@ -13,7 +13,7 @@ const DAYS = [
 //================== CREATE BRANCH VALIDATOR
 
 const createBranchValidator = [
-  body("clinic")
+  body("clinicId")
     .notEmpty()
     .withMessage("Clinic Is Required")
     .isMongoId()
@@ -68,7 +68,7 @@ const createBranchValidator = [
 const updateBranchValidator = [
   param("id").isMongoId().withMessage("Invalid Branch Id"),
 
-  body("clinic")
+  body("clinicId")
     .optional({ checkFalsy: true })
     .isMongoId()
     .withMessage("Invalid Clinic Id"),

@@ -16,7 +16,7 @@ const { SUCCESS } = require("../utils/http.status");
 const createUserController = asyncErrorWrapper(async (req, res) => {
   const user = await createUserService({
     ...req.body,
-    clinicId: req.clinicId,
+    clinicId: req.clinicId || req.body.clinicId,
   });
 
   return res.status(201).json({
