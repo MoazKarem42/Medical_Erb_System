@@ -1,6 +1,6 @@
 const { body, param } = require("express-validator");
+const ROLES = require("../utils/roles");
 
-const ROLES = ["admin", "doctor", "receptionist", "accountant", "nurse"];
 
 //================== CREATE USER VALIDATOR
 
