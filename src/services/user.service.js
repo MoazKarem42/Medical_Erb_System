@@ -45,7 +45,7 @@ const createUserService = async ({
 
 const getAllUsersService = async (query) => {
   const { page, limit, skip } = getPagination(query);
-  const filter = { clinicId: query.clinicId };
+  const filter = query.clinicId ? { clinicId: query.clinicId } : {};
 
   if (query.role) filter.role = query.role;
   if (query.branch) filter.branch = query.branch;

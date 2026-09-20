@@ -28,9 +28,11 @@ const createUserController = asyncErrorWrapper(async (req, res) => {
 //================== GET ALL USERS CONTROLLER
 
 const getAllUsersController = asyncErrorWrapper(async (req, res) => {
+  const isSuperAdmin = req.user.role === "superadmin";
+
   const { users, meta } = await getAllUsersService({
     ...req.query,
-    clinicId: req.clinicId,
+    ...(isSuperAdmin ? {} : { clinicId: req.clinicId }),
   });
 
   return res.status(200).json({
