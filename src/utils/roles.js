@@ -4,4 +4,5 @@ module.exports = {
   RECEPTIONIST: "receptionist",
   ACCOUNTANT: "accountant",
   NURSE: "nurse",
+  SUPERADMIN: "superadmin",
 };

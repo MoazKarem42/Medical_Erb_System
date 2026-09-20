@@ -36,7 +36,7 @@ const userSchema = new Schema(
     role: {
       type: String,
       enum: {
-        values: ["admin", "doctor", "receptionist", "accountant", "nurse"],
+        values: ["admin", "doctor", "receptionist", "accountant", "nurse" , "superadmin"],
         message: "{VALUE} Is Not A Valid Role",
       },
       required: [true, "Role Is Required"],
