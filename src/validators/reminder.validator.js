@@ -104,10 +104,7 @@ const reminderIdValidator = [
 
 const sendReminderWhatsAppValidator = [
   param("id").isMongoId().withMessage("Invalid Reminder Id"),
-  body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
-    .withMessage("Invalid phone number"),
+
 ];
 
 module.exports = {

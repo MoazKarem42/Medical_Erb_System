@@ -16,9 +16,8 @@ const createPatientValidator = [
 
   body("phone")
     .notEmpty()
-    .withMessage("Phone Is Required")
-    .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+    .withMessage("Phone Is Required") ,
+
 
   body("email")
     .optional({ checkFalsy: true })
@@ -80,9 +79,8 @@ const updatePatientValidator = [
     .withMessage("Name Must Be Less Than 100 Char"),
 
   body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+    .optional({ checkFalsy: true }) ,
+
 
   body("email")
     .optional({ checkFalsy: true })

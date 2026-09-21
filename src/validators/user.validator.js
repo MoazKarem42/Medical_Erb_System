@@ -16,10 +16,7 @@ const createUserValidator = [
     .withMessage("Email Is Required")
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     .withMessage("Invalid Email"),
-  body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
-    .withMessage("Invalid phone number"),
+
   body("password")
     .notEmpty()
     .withMessage("Password Is Required")
@@ -56,10 +53,7 @@ const updateUserValidator = [
     .optional()
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     .withMessage("Invalid Email"),
-  body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
-    .withMessage("Invalid phone number"),
+
   body("role")
     .optional()
     .isIn(Object.values(ROLES))

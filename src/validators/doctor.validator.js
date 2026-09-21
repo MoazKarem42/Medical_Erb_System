@@ -40,10 +40,7 @@ const createDoctorValidator = [
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     .withMessage("Invalid Email"),
 
-  body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+
 
   body("qualification")
     .optional()
@@ -148,10 +145,7 @@ const updateDoctorValidator = [
     .matches(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)
     .withMessage("Invalid Email"),
 
-  body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^01[0125][0-9]{8}$/)
-    .withMessage("Invalid Egyptian phone number"),
+
 
   body("qualification")
     .optional()

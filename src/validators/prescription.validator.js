@@ -98,10 +98,7 @@ const prescriptionIdValidator = [
 
 const sendPrescriptionWhatsAppValidator = [
   param("id").isMongoId().withMessage("Invalid Prescription Id"),
-  body("phone")
-    .optional({ checkFalsy: true })
-    .matches(/^[+]?[(]?[0-9]{3}[)]?[-\s.]?[0-9]{3}[-\s.]?[0-9]{4,6}$/)
-    .withMessage("Invalid phone number"),
+
 ];
 
 module.exports = {
