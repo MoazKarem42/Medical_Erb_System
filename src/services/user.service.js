@@ -88,8 +88,7 @@ const updateUserService = async (id, clinicId, data) => {
   if (data.email) data.email = data.email.toLowerCase();
 
   delete data.password;
-
-  // لو clinicId = null (superadmin) بيعمل update بالـ _id بس
+ delete data.clinicId;
   const updatedUser = await User.findOneAndUpdate(
     { _id: id, ...withClinic(clinicId) },
     data,

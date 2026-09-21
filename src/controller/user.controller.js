@@ -11,11 +11,8 @@ const {
 } = require("../services/user.service");
 const { SUCCESS } = require("../utils/http.status");
 
-const resolveClinicId = (req, fromBody = false) => {
-  const isSuperAdmin = req.user?.role === "superadmin";
-  if (isSuperAdmin) {
-    return fromBody ? req.body.clinicId || null : null;
-  }
+const resolveClinicId = (req) => {
+  if (req.user?.role === "superadmin") return null;
   return req.clinicId;
 };
 
@@ -64,7 +61,7 @@ const getUserByIdController = asyncErrorWrapper(async (req, res) => {
 const updateUserController = asyncErrorWrapper(async (req, res) => {
   const user = await updateUserService(
     req.params.id,
-    resolveClinicId(req, true), // fromBody = true للـ superadmin
+  resolveClinicId(req) ,
     req.body,
   );
 
