@@ -50,6 +50,26 @@ const createExpenseValidator = [
     .isString()
     .withMessage("Receipt Number Must Be A String")
     .trim(),
+
+  body("receiptImage")
+    .optional({ nullable: true })
+    .custom((val) => {
+      if (val === null || val === "" || typeof val === "undefined") return true;
+      if (typeof val !== "object") {
+        throw new Error("receiptImage Must Be An Object");
+      }
+      return true;
+    }),
+
+  body("receiptImage.url")
+    .optional({ nullable: true })
+    .isString()
+    .withMessage("receiptImage url Must Be A String"),
+
+  body("receiptImage.publicId")
+    .optional({ nullable: true })
+    .isString()
+    .withMessage("receiptImage publicId Must Be A String"),
 ];
 
 //================== UPDATE EXPENSE VALIDATOR
@@ -101,6 +121,26 @@ const updateExpenseValidator = [
     .isString()
     .withMessage("Receipt Number Must Be A String")
     .trim(),
+
+  body("receiptImage")
+    .optional({ nullable: true })
+    .custom((val) => {
+      if (val === null || val === "" || typeof val === "undefined") return true;
+      if (typeof val !== "object") {
+        throw new Error("receiptImage Must Be An Object");
+      }
+      return true;
+    }),
+
+  body("receiptImage.url")
+    .optional({ nullable: true })
+    .isString()
+    .withMessage("receiptImage url Must Be A String"),
+
+  body("receiptImage.publicId")
+    .optional({ nullable: true })
+    .isString()
+    .withMessage("receiptImage publicId Must Be A String"),
 ];
 
 //================== EXPENSE ID VALIDATOR

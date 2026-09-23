@@ -57,6 +57,42 @@ const createMedicalRecordValidator = [
     .optional()
     .isBoolean()
     .withMessage("isPrinted Must Be A Boolean"),
+
+  body("attachments")
+    .optional()
+    .isArray()
+    .withMessage("Attachments Must Be An Array"),
+
+  body("attachments.*.name")
+    .optional()
+    .isString()
+    .withMessage("Attachment Name Must Be A String"),
+
+  body("attachments.*.url")
+    .notEmpty()
+    .withMessage("Attachment URL Is Required")
+    .isString()
+    .withMessage("Attachment URL Must Be A String"),
+
+  body("attachments.*.publicId")
+    .optional()
+    .isString()
+    .withMessage("Attachment publicId Must Be A String"),
+
+  body("attachments.*.resourceType")
+    .optional()
+    .isString()
+    .withMessage("Attachment resourceType Must Be A String"),
+
+  body("attachments.*.type")
+    .optional()
+    .isString()
+    .withMessage("Attachment Type Must Be A String"),
+
+  body("attachments.*.size")
+    .optional()
+    .isNumeric()
+    .withMessage("Attachment Size Must Be A Number"),
 ];
 
 //================== UPDATE MEDICAL RECORD VALIDATOR
@@ -115,6 +151,42 @@ const updateMedicalRecordValidator = [
     .optional()
     .isBoolean()
     .withMessage("isPrinted Must Be A Boolean"),
+
+  body("attachments")
+    .optional()
+    .isArray()
+    .withMessage("Attachments Must Be An Array"),
+
+  body("attachments.*.name")
+    .optional()
+    .isString()
+    .withMessage("Attachment Name Must Be A String"),
+
+  body("attachments.*.url")
+    .notEmpty()
+    .withMessage("Attachment URL Is Required")
+    .isString()
+    .withMessage("Attachment URL Must Be A String"),
+
+  body("attachments.*.publicId")
+    .optional()
+    .isString()
+    .withMessage("Attachment publicId Must Be A String"),
+
+  body("attachments.*.resourceType")
+    .optional()
+    .isString()
+    .withMessage("Attachment resourceType Must Be A String"),
+
+  body("attachments.*.type")
+    .optional()
+    .isString()
+    .withMessage("Attachment Type Must Be A String"),
+
+  body("attachments.*.size")
+    .optional()
+    .isNumeric()
+    .withMessage("Attachment Size Must Be A Number"),
 ];
 
 //================== MEDICAL RECORD ID VALIDATOR

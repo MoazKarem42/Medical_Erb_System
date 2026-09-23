@@ -89,22 +89,7 @@ const buildExpenseFilter = (query) => {
   return filter;
 };
 
-/**
- * Upload receipt image to Cloudinary
- * @param {Express.Multer.File} file
- * @returns {Promise<{url: string, publicId: string}>}
- */
-const uploadReceiptToCloudinary = async (file) => {
-  const uploadResult = await cloudinary.uploader.upload(file.path, {
-    folder: "clinics-erb/expenses",
-    resource_type: "image",
-  });
 
-  return {
-    url: uploadResult.secure_url,
-    publicId: uploadResult.public_id,
-  };
-};
 
 /**
  * Delete receipt image from Cloudinary
@@ -180,7 +165,6 @@ const aggregateExpenseSummary = async (filter = {}) => {
 module.exports = {
   populateExpense,
   buildExpenseFilter,
-  uploadReceiptToCloudinary,
   deleteReceiptFromCloudinary,
   aggregateExpenseSummary,
 };

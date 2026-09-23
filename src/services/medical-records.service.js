@@ -4,7 +4,6 @@ const { FAIL } = require("../utils/http.status");
 const { getPagination, buildMeta } = require("../helpers/pagination");
 const {
   populateMedicalRecord,
-  uploadMultipleAttachments,
   deleteCloudinaryAttachment,
   validateMedicalRecordReferences,
   buildMedicalRecordFilter,
@@ -17,8 +16,9 @@ const createMedicalRecordService = async (req) => {
 
   await validateMedicalRecordReferences(data);
 
-  const files = req.files || (req.file ? [req.file] : []);
-  data.attachments = await uploadMultipleAttachments(files);
+  if (!Array.isArray(data.attachments)) {
+    data.attachments = [];
+  }
 
   const newMedicalRecord = new MedicalRecord(data);
   await newMedicalRecord.save();
@@ -77,10 +77,8 @@ const updateMedicalRecordService = async (id, req) => {
   const data = { ...req.body };
   await validateMedicalRecordReferences(data, true);
 
-  const files = req.files || (req.file ? [req.file] : []);
-  if (files.length > 0) {
-    const newAttachments = await uploadMultipleAttachments(files);
-    data.attachments = [...(existingRecord.attachments || []), ...newAttachments];
+  if (typeof data.attachments === "undefined") {
+    delete data.attachments;
   }
 
   delete data.isDeleted;

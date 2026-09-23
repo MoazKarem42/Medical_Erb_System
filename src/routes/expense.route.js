@@ -15,7 +15,6 @@ const {
   getExpenseSummaryController,
 } = require("../controller/expense.controller");
 
-const upload = require("../middlewares/upload.middleware");
 const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
@@ -40,7 +39,6 @@ router
   .route("/")
   .post(
     allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
-    upload.single("receiptImage"),
     createExpenseValidator,
     validateMiddleware,
     createExpenseController,
@@ -61,7 +59,6 @@ router
   )
   .patch(
     allowedTo(ADMIN, RECEPTIONIST, ACCOUNTANT, SUPERADMIN),
-    upload.single("receiptImage"),
     updateExpenseValidator,
     validateMiddleware,
     updateExpenseController,

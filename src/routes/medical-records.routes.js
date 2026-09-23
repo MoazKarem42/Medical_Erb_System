@@ -17,7 +17,6 @@ const {
   deleteAttachmentController,
 } = require("../controller/medical-records.controller");
 
-const upload = require("../middlewares/upload.middleware");
 const validateMiddleware = require("../middlewares/validator");
 const authenticate = require("../middlewares/authenticate");
 const tenantScope = require("../middlewares/tenantScope.middleware");
@@ -33,7 +32,6 @@ router
   .route("/")
   .post(
     allowedTo(ADMIN, DOCTOR, SUPERADMIN),
-    upload.array("attachments", 10),
     createMedicalRecordValidator,
     validateMiddleware,
     createMedicalRecordController
@@ -53,7 +51,6 @@ router
   )
   .patch(
     allowedTo(ADMIN, DOCTOR, SUPERADMIN),
-    upload.array("attachments", 10),
     updateMedicalRecordValidator,
     validateMiddleware,
     updateMedicalRecordController

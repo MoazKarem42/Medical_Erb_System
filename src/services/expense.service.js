@@ -6,7 +6,6 @@ const { getPagination, buildMeta } = require("../helpers/pagination");
 const {
   populateExpense,
   buildExpenseFilter,
-  uploadReceiptToCloudinary,
   deleteReceiptFromCloudinary,
   aggregateExpenseSummary,
 } = require("../helpers/expense.helper");
@@ -21,12 +20,6 @@ const createExpenseService = async (req) => {
   const branch = await Branch.findById(data.branch).select("_id").lean();
   if (!branch) {
     throw appError.createError(FAIL, "Branch not found", 404);
-  }
-
-  // Handle receipt image upload if present
-  if (req.file) {
-    const uploadedImage = await uploadReceiptToCloudinary(req.file);
-    data.receiptImage = uploadedImage;
   }
 
   if (typeof data.amount !== "undefined") {
@@ -100,13 +93,14 @@ const updateExpenseService = async (id, req) => {
     data.amount = Number(data.amount);
   }
 
-  // Handle new receipt image upload and cleanup old image
-  if (req.file) {
-    const uploadedImage = await uploadReceiptToCloudinary(req.file);
-    if (existingExpense.receiptImage && existingExpense.receiptImage.publicId) {
-      await deleteReceiptFromCloudinary(existingExpense.receiptImage.publicId);
+  // Handle receipt image changes and cleanup old image if replaced
+  if (typeof data.receiptImage !== "undefined") {
+    const oldPublicId = existingExpense.receiptImage?.publicId;
+    const newPublicId = data.receiptImage?.publicId;
+
+    if (oldPublicId && oldPublicId !== newPublicId) {
+      await deleteReceiptFromCloudinary(oldPublicId);
     }
-    data.receiptImage = uploadedImage;
   }
 
   const updatedExpense = await populateExpense(

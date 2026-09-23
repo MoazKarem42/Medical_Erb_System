@@ -42,33 +42,7 @@ const populateMedicalRecord = (query) => {
     .populate("appointment", "date startTime endTime type status");
 };
 
-// Upload single file to Cloudinary and format for attachment schema
-const uploadAttachmentToCloudinary = async (file) => {
-  const uploadResult = await cloudinary.uploader.upload(file.path, {
-    resource_type: resolveCloudinaryResourceType(file.mimetype),
-    folder: "clinics-erb/medical-records",
-    use_filename: true,
-    unique_filename: true,
-    filename_override: file.originalname,
-  });
 
-  return {
-    name: file.originalname,
-    url: uploadResult.secure_url,
-    publicId: uploadResult.public_id,
-    resourceType: uploadResult.resource_type,
-    type: resolveFileType(file.mimetype),
-    size: file.size || 0,
-    uploadedAt: new Date(),
-  };
-};
-
-// Upload multiple files to Cloudinary
-const uploadMultipleAttachments = async (files = []) => {
-  if (!files || files.length === 0) return [];
-  const uploadPromises = files.map((file) => uploadAttachmentToCloudinary(file));
-  return Promise.all(uploadPromises);
-};
 
 // Delete attachment asset from Cloudinary
 const deleteCloudinaryAttachment = async (publicId, resourceType = "image") => {
@@ -175,8 +149,6 @@ module.exports = {
   resolveFileType,
   resolveCloudinaryResourceType,
   populateMedicalRecord,
-  uploadAttachmentToCloudinary,
-  uploadMultipleAttachments,
   deleteCloudinaryAttachment,
   validateMedicalRecordReferences,
   buildMedicalRecordFilter,
