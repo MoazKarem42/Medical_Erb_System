@@ -10,6 +10,7 @@ const {
   syncInvoicePaymentStatus,
 } = require("../helpers/payment.helper");
 const { deleteCachePattern } = require("../utils/cache");
+const { createNotification } = require("../helpers/notification.helper");
 
 //================== CREATE PAYMENT SERVICE
 
@@ -64,6 +65,18 @@ const createPaymentService = async (req) => {
   await syncInvoicePaymentStatus(invoice._id);
 
   deleteCachePattern("dashboard:");
+
+  await createNotification({
+    branch: invoice.branch,
+    clinicId: invoice.clinicId || clinicId,
+    type: "payment_received",
+    title: "Payment Received",
+    message: `Payment of ${newPayment.amount} received for invoice #${invoice.invoiceNumber}`,
+    relatedId: newPayment._id,
+    relatedModel: "Payment",
+    createdBy: req.user?._id || req.user?.id || null,
+  });
+
   return await getPaymentByIdService(newPayment._id, clinicId);
 };
 

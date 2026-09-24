@@ -1,6 +1,11 @@
 require("dotenv").config();
+const http = require("http");
 const mongoose = require("mongoose");
 const app = require("./src/app");
+const { initSocket } = require("./src/realtime/socket");
+
+const httpServer = http.createServer(app);
+initSocket(httpServer);
 
 const connectDB = async () => {
   try {
@@ -27,10 +32,11 @@ const BASE_URL = isProduction
 
 if (require.main === module) {
   const PORT = process.env.PORT || 4000;
-  app.listen(PORT, () => {
+  httpServer.listen(PORT, () => {
     console.log(` Server running on port ${PORT}`);
   });
 }
 
 module.exports = app;
-module.exports.connectDB = connectDB;
+module.exports.httpServer = httpServer;
+module.exports.connectDB = connectDB;

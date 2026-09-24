@@ -12,6 +12,7 @@ const {
   validateDoctorAvailability,
 } = require("../helpers/appointment.helper");
 const { deleteCachePattern } = require("../utils/cache");
+const { createNotification } = require("../helpers/notification.helper");
 
 //================== CREATE APPOINTMENT SERVICE
 
@@ -78,6 +79,18 @@ const createAppointmentService = async (req) => {
   ]);
 
   deleteCachePattern("dashboard:");
+
+  await createNotification({
+    branch: newAppointment.branch?._id || newAppointment.branch,
+    clinicId: newAppointment.clinicId,
+    type: "appointment_created",
+    title: "New Appointment Scheduled",
+    message: `Appointment scheduled for ${newAppointment.patient?.name || "Patient"} with Dr. ${newAppointment.doctor?.name || "Doctor"} on ${newAppointment.date ? new Date(newAppointment.date).toISOString().split("T")[0] : ""} at ${newAppointment.startTime || ""}`,
+    relatedId: newAppointment._id,
+    relatedModel: "Appointment",
+    createdBy: req.user?._id || req.user?.id || null,
+  });
+
   return newAppointment;
 };
 
@@ -267,6 +280,21 @@ const updateAppointmentService = async (id, req) => {
     .populate("createdBy", "name email role");
 
   deleteCachePattern("dashboard:");
+
+  const statusChanged = data.status && data.status !== existingAppointment.status;
+  if (statusChanged) {
+    await createNotification({
+      branch: updatedAppointment.branch?._id || updatedAppointment.branch,
+      clinicId: updatedAppointment.clinicId,
+      type: "appointment_status_changed",
+      title: "Appointment Status Updated",
+      message: `Appointment for ${updatedAppointment.patient?.name || "Patient"} status changed to ${updatedAppointment.status}`,
+      relatedId: updatedAppointment._id,
+      relatedModel: "Appointment",
+      createdBy: req.user?._id || req.user?.id || null,
+    });
+  }
+
   return updatedAppointment;
 };
 
@@ -289,6 +317,18 @@ const deleteAppointmentService = async (id, clinicId) => {
   }
 
   deleteCachePattern("dashboard:");
+
+  await createNotification({
+    branch: cancelledAppointment.branch?._id || cancelledAppointment.branch,
+    clinicId: cancelledAppointment.clinicId,
+    type: "appointment_status_changed",
+    title: "Appointment Cancelled",
+    message: `Appointment for ${cancelledAppointment.patient?.name || "Patient"} has been cancelled`,
+    relatedId: cancelledAppointment._id,
+    relatedModel: "Appointment",
+    createdBy: cancelledAppointment.createdBy?._id || null,
+  });
+
   return {message:"Appointment Canceled Successfully"};
 };
 

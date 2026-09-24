@@ -13,6 +13,7 @@ const {
   generateInvoiceNumber,
 } = require("../helpers/invoice.helper");
 const { deleteCachePattern } = require("../utils/cache");
+const { createNotification } = require("../helpers/notification.helper");
 
 //================== CREATE INVOICE SERVICE
 
@@ -79,6 +80,18 @@ const createInvoiceService = async (req) => {
   await newInvoice.save();
 
   deleteCachePattern("dashboard:");
+
+  await createNotification({
+    branch: newInvoice.branch,
+    clinicId: newInvoice.clinicId,
+    type: "invoice_created",
+    title: "New Invoice Generated",
+    message: `Invoice #${newInvoice.invoiceNumber} created with total ${newInvoice.total}`,
+    relatedId: newInvoice._id,
+    relatedModel: "Invoice",
+    createdBy: req.user?._id || req.user?.id || null,
+  });
+
   return await getInvoiceByIdService(newInvoice._id, data.clinicId);
 };
 
